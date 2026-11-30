@@ -9,7 +9,24 @@ datasource:
 # alone (qri:app:sense://<appId>), which it keeps when the application moves to another space.
 
 visualizations:
-  # A sheet, identified within its application by its engine object id (qInfo.qId).
+  # An application, the visualization when the connection sets report_level = application: its
+  # sheets are then not imported, and it carries the fields and sources of all of them.
+  - name: Application
+    identification:
+      keys:
+        - application_id
+    fields:
+      - field_key
+    label:
+      keys:
+        - space_name
+        - application_name
+        - type
+      values:
+        type: application
+
+  # A sheet, identified within its application by its engine object id (qInfo.qId). The default
+  # visualization (report_level = sheet).
   - name: Sheet
     identification:
       keys:
