@@ -25,6 +25,10 @@ public final class DatasetIdentificationKeys {
           Map.entry(DataSourceType.ORACLE, List.of(List.of("catalog", "schema", "table"))),
           Map.entry(DataSourceType.PALANTIR_FOUNDRY, List.of(List.of("rid"))),
           Map.entry(DataSourceType.POSTGRESQL, List.of(List.of("catalog", "schema", "table"))),
+          Map.entry(
+              DataSourceType.QLIK_CLOUD,
+              List.of(List.of("application_id", "table_name"), List.of("data_file_qri"))),
+          Map.entry(DataSourceType.QLIK_SENSE, List.of(List.of("application_id", "table_name"))),
           Map.entry(DataSourceType.REDSHIFT, List.of(List.of("catalog", "schema", "table"))),
           Map.entry(DataSourceType.SNOWFLAKE, List.of(List.of("catalog", "schema", "table"))),
           Map.entry(DataSourceType.SQLSERVER, List.of(List.of("catalog", "schema", "table"))),

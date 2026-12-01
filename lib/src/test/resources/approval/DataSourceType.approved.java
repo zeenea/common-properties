@@ -20,6 +20,8 @@ public enum DataSourceType {
   ORACLE("host", "port"),
   PALANTIR_FOUNDRY("host"),
   POSTGRESQL("host", "port"),
+  QLIK_CLOUD("host"),
+  QLIK_SENSE("host"),
   REDSHIFT("host", "port"),
   SNOWFLAKE("account_id"),
   SQLSERVER("host", "port"),
