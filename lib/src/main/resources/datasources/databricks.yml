@@ -19,3 +19,22 @@ dataProcesses:
     identification:
       keys:
         - job_id
+
+# A dashboard of the current (Lakeview) dashboards API, identified by its dashboard_id alone: Databricks
+# keeps it when the dashboard is renamed or moved to another folder (path, parent_path), so neither is
+# part of the identity. Legacy SQL dashboards are not imported.
+visualizations:
+  - name: Dashboard
+    identification:
+      keys:
+        - dashboard_id
+    # Fields are the dimensions and measures of the dashboard's datasets. A field name is unique only
+    # within its dataset (two datasets can each have a "channel" dimension), so the dataset comes first:
+    # dataset_name is the dataset's `name` in serialized_dashboard (its id, not its displayName),
+    # field_key the dimension or measure `name`, or its `expr` when it has none.
+    fields:
+      - dataset_name
+      - field_key
+    label:
+      keys:
+        - dashboard_name
