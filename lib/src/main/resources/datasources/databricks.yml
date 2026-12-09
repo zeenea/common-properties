@@ -1,16 +1,18 @@
+# ODCS v3.2.0 reviewed on 2026-12-09: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# (server type databricks: host, catalog (required), schema (required))
 datasource:
   keys:
     - type
-    - host
+    - host  # ODCS: matches server field host ("The Databricks host")
   values:
     type: databricks
 datasets:
   - name: Table
     identification:
       keys:
-        - catalog
-        - schema
-        - table
+        - catalog  # ODCS: matches server field catalog ("The name of the Hive or Unity catalog")
+        - schema  # ODCS: matches server field schema ("The schema name in the catalog")
+        - table  # ODCS: no server field (a table is a schema object in ODCS, not a server location)
     fields:
       # on parquet/csv files, there can be a column name AND a position (for deduplication)
       - field_key*
@@ -23,6 +25,8 @@ dataProcesses:
 # A dashboard of the current (Lakeview) dashboards API, identified by its dashboard_id alone: Databricks
 # keeps it when the dashboard is renamed or moved to another folder (path, parent_path), so neither is
 # part of the identity. Legacy SQL dashboards are not imported.
+# ODCS: no visualization or dashboard concept in v3.2.0 (data contracts describe datasets and their
+# servers only), so dashboard_id, dataset_name, field_key and dashboard_name have no ODCS counterpart
 visualizations:
   - name: Dashboard
     identification:
