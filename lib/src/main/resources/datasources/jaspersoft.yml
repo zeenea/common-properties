@@ -58,7 +58,7 @@ datasets:
     identification:
       keys:
         - type
-        - domain_uri
+        - uri
         - table_id
       values:
         type: domain_table
@@ -75,7 +75,7 @@ datasets:
     identification:
       keys:
         - type
-        - report_uri
+        - uri
       values:
         type: report_query
     fields:
