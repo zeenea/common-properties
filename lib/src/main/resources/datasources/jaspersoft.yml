@@ -1,0 +1,97 @@
+datasource:
+  keys:
+    - type
+    - host
+    - port
+  values:
+    type: jaspersoft
+
+visualizations:
+  - name: Report
+    identification:
+      keys:
+        - type
+        - uri
+      values:
+        type: report
+    label:
+      keys:
+        - organization
+        - folder
+        - name
+    fields:
+      - field_key
+
+  - name: Ad hoc View
+    identification:
+      keys:
+        - type
+        - uri
+      values:
+        type: adhoc_view
+    label:
+      keys:
+        - organization
+        - folder
+        - name
+    fields:
+      - field_key
+
+  - name: Embedded Ad hoc View
+    identification:
+      keys:
+        - type
+        - uri
+      values:
+        type: embedded_adhoc_view
+    label:
+      keys:
+        - organization
+        - folder
+        - dashboard
+        - name
+    fields:
+      - field_key
+
+datasets:
+  - name: Domain Table
+    identification:
+      keys:
+        - type
+        - domain_uri
+        - table_id
+      values:
+        type: domain_table
+    label:
+      keys:
+        - organization
+        - folder
+        - domain
+        - name
+    fields:
+      - field_key
+
+  - name: Report Query
+    identification:
+      keys:
+        - type
+        - report_uri
+      values:
+        type: report_query
+    fields:
+      - field_key
+
+  - name: Topic
+    identification:
+      keys:
+        - type
+        - uri
+      values:
+        type: topic
+    label:
+      keys:
+        - organization
+        - folder
+        - name
+    fields:
+      - field_key

@@ -12,6 +12,7 @@ public enum DataSourceType {
   DBT_ETL,
   INFORMIX("host", "port"),
   INGRES("host", "port"),
+  JASPERSOFT("host", "port"),
   MARIADB("host", "port"),
   MATILLION_DPC,
   MATILLION_ETL("host", "port"),
