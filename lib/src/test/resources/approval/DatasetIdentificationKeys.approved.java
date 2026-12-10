@@ -17,10 +17,7 @@ public final class DatasetIdentificationKeys {
           Map.entry(DataSourceType.INGRES, List.of(List.of("catalog", "schema", "table"))),
           Map.entry(
               DataSourceType.JASPERSOFT,
-              List.of(
-                  List.of("type", "domain_uri", "table_id"),
-                  List.of("type", "report_uri"),
-                  List.of("type", "uri"))),
+              List.of(List.of("type", "uri", "table_id"), List.of("type", "uri"))),
           Map.entry(DataSourceType.MARIADB, List.of(List.of("catalog", "schema", "table"))),
           Map.entry(
               DataSourceType.MSFABRIC,
