@@ -74,3 +74,20 @@ datasets:
         - file_name
       values:
         type: qvd
+
+dataProcesses:
+  # The reload of a Qlik Script or of an analytics application that stores data (its lineage node's
+  # subtype is PROCESSOR): a job from what it loads to the QVDs it stores. Identified by its lineage
+  # QRI (qri:app:dataprep://<id> for a Script, qri:app:sense://<id> for an application), whose key
+  # keeps it apart from the Application visualization (application_id).
+  - name: Process
+    identification:
+      keys:
+        - process_qri
+    label:
+      keys:
+        - space_name
+        - type
+        - process_name
+      values:
+        type: process
