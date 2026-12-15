@@ -1,0 +1,54 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for atlas; no review possible
+# (Atlas is a metadata catalog over Hive, HBase, HDFS and Sqoop; server types hive exists, hbase/hdfs/sqoop do not)
+connectorIds:
+  - Atlas-preview  # private ConnectorId("Atlas") (hadoop-connector-plugin, AtlasConnectorFactory)
+datasource:
+  keys:
+    - type
+    # Reduction rule (proposed): host and port of the Atlas REST URL (connection.url, labelled "Atlas Host"),
+    # e.g. http://atlas.example:21000; port defaults to the scheme default (80/443) when absent.
+    # code (connection code) is a Zeenea-side label, not a location: not used.
+    - host  # connection.url (host)
+    - port  # connection.url (port)
+  values:
+    type: atlas
+# Every private ZeePath is /<entity_type>/<id> (EntityType.toZeePath): entity_type is the Atlas type name,
+# id is the URL-encoded qualifiedName (hive_table, hbase_table, hdfs_path) or the guid (sqoop_dbdatastore).
+# Processes (hive_process, spark_process, sqoop_process, id = sha256 of their outputs) are dataProcesses,
+# left out in this iteration.
+datasets:
+  - name: Hive Table
+    identification:
+      keys:
+        - entity_type
+        - qualified_name  # Atlas qualifiedName, e.g. <db>.<table>@<cluster> (decoded, not URL-encoded)
+      values:
+        entity_type: hive_table
+    fields:
+      # SourceField.Key.of(node.key()): the column path joined with '.', one segment
+      - field_key
+  - name: HBase Table
+    identification:
+      keys:
+        - entity_type
+        - qualified_name  # Atlas qualifiedName, e.g. <namespace>:<table>@<cluster>
+      values:
+        entity_type: hbase_table
+    # no fields extracted (fields = Nil)
+  - name: HDFS Path
+    identification:
+      keys:
+        - entity_type
+        - qualified_name  # Atlas qualifiedName, e.g. hdfs://<namenode>/<path>@<cluster>
+      values:
+        entity_type: hdfs_path
+    # no fields extracted (fields = Nil)
+  - name: Sqoop DB Datastore
+    identification:
+      keys:
+        - entity_type
+        - guid  # Atlas guid (identification scheme Guid); not in the inventory, only referenced by Sqoop processes
+      values:
+        entity_type: sqoop_dbdatastore
+    # no fields extracted (fields = Nil)

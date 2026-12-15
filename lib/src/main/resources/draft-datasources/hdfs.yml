@@ -1,0 +1,28 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for hdfs; no review possible
+# (closest generic entry is server type custom: host, port, path, format, location, ...; not applied)
+connectorIds:
+  - Hdfs-preview  # private ConnectorId("Hdfs") (hadoop-connector-plugin, HdfsConnectorFactory)
+datasource:
+  keys:
+    - type
+    # The connection only gives a configuration directory (connection.hadoop_conf_dir); the cluster is the
+    # fs.defaultFS of the core-site.xml read from it (FileSystemUtils), e.g. hdfs://namenode:8020.
+    # Reduction rule (proposed): host and port of fs.defaultFS. With NameNode HA, fs.defaultFS is
+    # hdfs://<nameservice> (no port): host is the nameservice id and port is left empty.
+    - host  # fs.defaultFS host, from connection.hadoop_conf_dir/core-site.xml
+    - port  # fs.defaultFS port, from connection.hadoop_conf_dir/core-site.xml (absent under NameNode HA)
+  values:
+    type: hdfs
+datasets:
+  - name: Dataset
+    identification:
+      # private ZeePath is the absolute HDFS path split on '/' (connector-filesystem-commons FilePath.toZeepath),
+      # variable depth. With the Standard inventory strategy the last segment carries the format extension
+      # (e.g. /data/sales/orders.parquet); with the Legacy strategy it is the plain file or folder name.
+      keys:
+        - path*
+    fields:
+      # SourceField.useNameAsKey in the file schema extractors (csv, parquet, avro, orc, json, delta) and
+      # SourceField.Key.of(qName) for xml: one segment
+      - field_key
