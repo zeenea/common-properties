@@ -1,0 +1,29 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for ssrs; no review possible
+# Private connector id: ssrs (sqlserver-services-connector-plugin, private-sdk ReportingServicesConnectorFactory)
+connectorIds:
+  - ssrs-preview
+datasource:
+  keys:
+    - type
+    # No location key, as in datasources/ssis.yml (same plugin): the only connection entry is
+    # connection.path, a local folder of .rdl files, which does not identify a server.
+  values:
+    type: ssrs
+datasets:
+  # ZeePath: [report_id, dataset] (ReportingServiceItemRef.toZeePath(dataSet.getName()))
+  # report_id = Report.id read from the .rdl file; dataset = name of the report's DataSet
+  - name: Report Dataset
+    identification:
+      keys:
+        - report_id
+        - dataset
+    fields:
+      # field key = Field.dataField (single segment)
+      - field_key
+visualizations:
+  # ZeePath: [report_id] (ReportingServiceItemRef.toZeePath())
+  - name: Report
+    identification:
+      keys:
+        - report_id

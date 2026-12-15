@@ -1,0 +1,37 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for ssas; no review possible
+# Private connector id: ssas (sqlserver-services-connector-plugin, private-sdk AnalysisServicesConnectorFactory)
+connectorIds:
+  - ssas-preview
+datasource:
+  keys:
+    - type
+    # No location key, as in datasources/ssis.yml (same plugin): the connection reads either
+    # connection.path (file system mode, a local folder) or the API endpoint
+    # (RestClientConfiguration.API_ENDPOINT, XMLA SOAP mode), exactly one of them.
+    # Proposed alternative for review: host + port reduced from the API endpoint URL,
+    # with no value in file system mode.
+  values:
+    type: ssas
+datasets:
+  # ZeePath: [project, name] (ItemRef.toZeePath with ItemType.DATASET)
+  # project = multidimensional database / project name, or tabular catalog id
+  # name = multidimensional cube name, or tabular table name
+  - name: Dataset
+    identification:
+      keys:
+        - project
+        - name
+    fields:
+      - field_key
+dataProcesses:
+  # ZeePath: [project, "§dataprocess", name] (ItemRef.toZeePath with ItemType.DATAPROCESS)
+  # name = "import <cube name>" (multidimensional) or the table name (tabular)
+  - name: Import
+    identification:
+      keys:
+        - project
+        - dataprocess_marker
+        - name
+      values:
+        dataprocess_marker: "§dataprocess"
