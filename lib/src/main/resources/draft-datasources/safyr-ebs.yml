@@ -1,0 +1,37 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for safyr-ebs; no review possible
+# ODCS: the server type enum has no Safyr, Oracle E-Business Suite or other ERP/CRM application entry; only the
+# ODCS: generic `custom` type would apply, and it is not mapped here (no field of it matches a
+# ODCS: config entry of this connector). Nothing to annotate on the keys below.
+
+# Draft datasource for the Silwood Safyr connector "safyr-ebs" (silwood-safyr-connector-plugin, ClientType.EBS).
+# Safyr exports the Oracle E-Business Suite data dictionary as JSON files; the connector reads them from a local folder.
+
+connectorIds:
+  - safyr-ebs-preview
+
+datasource:
+  keys:
+    - type
+    # No other key: the connection config has no entry naming the source Oracle E-Business Suite system.
+    # input.folder (local path of the Safyr export files on the agent) is rejected: it identifies
+    # the export location, not the source, and changes when the export is moved or re-run elsewhere.
+    # input.assets_file_pattern, input.relations_file_pattern, lineage
+    # are reading options, not identity.
+  values:
+    type: safyr-ebs
+
+# ZeePath of a dataset: [assetType, assetName] (ItemRef.toZeePath, built in
+# SafyrClient.toItemRef). assetType is one of ClientType.EBS.getValues(), so it is
+# a constant per item kind: listed in keys at its position and given in values.
+datasets:
+  - name: Table
+    identification:
+      keys:
+        - asset_type
+        - asset_name
+      values:
+        asset_type: Table
+    fields:
+      # Field key: the column asset's display name (GenericSafyrClient.getFields), one segment.
+      - field_key

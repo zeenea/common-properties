@@ -1,0 +1,145 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for safyr-sap-bw; no review possible
+# ODCS: the server type enum has no Safyr, SAP BW or other ERP/CRM application entry; only the
+# ODCS: generic `custom` type would apply, and it is not mapped here (no field of it matches a
+# ODCS: config entry of this connector). Nothing to annotate on the keys below.
+
+# Draft datasource for the Silwood Safyr connector "safyr-sap-bw" (silwood-safyr-connector-plugin, ClientType.SAP_BW).
+# Safyr exports the SAP BW data dictionary as JSON files; the connector reads them from a local folder.
+
+connectorIds:
+  - safyr-sap-bw-preview
+
+datasource:
+  keys:
+    - type
+    # No other key: the connection config has no entry naming the source SAP BW system.
+    # input.folder (local path of the Safyr export files on the agent) is rejected: it identifies
+    # the export location, not the source, and changes when the export is moved or re-run elsewhere.
+    # input.assets_file_pattern, input.relations_file_pattern, lineage, input.display_name, input.dataset_display_name, input.field_display_name, input.flatten_attributes
+    # are reading options, not identity.
+  values:
+    type: safyr-sap-bw
+
+# ZeePath of a dataset: [assetType, displayName] (ItemRef.toZeePath, built in
+# SapBwSafyrClient.toItemRef). assetType is one of ClientType.SAP_BW.getValues(), so it is
+# a constant per item kind: listed in keys at its position and given in values.
+# SAP BW uses the asset's display name (not its Safyr asset name) as second segment, and
+# looks the asset up by (assetType, displayName) (AssetRepository.getAssetByDisplayName).
+datasets:
+  - name: Data Structure
+    identification:
+      keys:
+        - asset_type
+        - display_name
+      values:
+        asset_type: SapBwDataStructure
+    fields:
+      # Field key (SapBwSafyrClient.toCubeField/toCubeFieldDimension): the field's display name, or
+      # "<parent key>/<display name>" for an attribute of a characteristic. Kept as one key, since the
+      # depth varies (1 or 2 segments); see the developer decision on field_key* instead.
+      - field_key
+
+  - name: Cube
+    identification:
+      keys:
+        - asset_type
+        - display_name
+      values:
+        asset_type: SapBwCube
+    fields:
+      # Field key (SapBwSafyrClient.toCubeField/toCubeFieldDimension): the field's display name, or
+      # "<parent key>/<display name>" for an attribute of a characteristic. Kept as one key, since the
+      # depth varies (1 or 2 segments); see the developer decision on field_key* instead.
+      - field_key
+
+  - name: Hana Composite Provider
+    identification:
+      keys:
+        - asset_type
+        - display_name
+      values:
+        asset_type: SapBwHcpr
+    fields:
+      # Field key (SapBwSafyrClient.toCubeField/toCubeFieldDimension): the field's display name, or
+      # "<parent key>/<display name>" for an attribute of a characteristic. Kept as one key, since the
+      # depth varies (1 or 2 segments); see the developer decision on field_key* instead.
+      - field_key
+
+  - name: Data Store Object
+    identification:
+      keys:
+        - asset_type
+        - display_name
+      values:
+        asset_type: SapBwDso
+    fields:
+      # Field key (SapBwSafyrClient.toCubeField/toCubeFieldDimension): the field's display name, or
+      # "<parent key>/<display name>" for an attribute of a characteristic. Kept as one key, since the
+      # depth varies (1 or 2 segments); see the developer decision on field_key* instead.
+      - field_key
+
+  - name: Advanced Data Store Object
+    identification:
+      keys:
+        - asset_type
+        - display_name
+      values:
+        asset_type: SapBwAdso
+    fields:
+      # Field key (SapBwSafyrClient.toCubeField/toCubeFieldDimension): the field's display name, or
+      # "<parent key>/<display name>" for an attribute of a characteristic. Kept as one key, since the
+      # depth varies (1 or 2 segments); see the developer decision on field_key* instead.
+      - field_key
+
+  - name: Query
+    identification:
+      keys:
+        - asset_type
+        - display_name
+      values:
+        asset_type: SapBwQuery
+    fields:
+      # Field key (SapBwSafyrClient.toCubeField/toCubeFieldDimension): the field's display name, or
+      # "<parent key>/<display name>" for an attribute of a characteristic. Kept as one key, since the
+      # depth varies (1 or 2 segments); see the developer decision on field_key* instead.
+      - field_key
+
+  - name: Info Source
+    identification:
+      keys:
+        - asset_type
+        - display_name
+      values:
+        asset_type: SapBwISource
+    fields:
+      # Field key (SapBwSafyrClient.toCubeField/toCubeFieldDimension): the field's display name, or
+      # "<parent key>/<display name>" for an attribute of a characteristic. Kept as one key, since the
+      # depth varies (1 or 2 segments); see the developer decision on field_key* instead.
+      - field_key
+
+  - name: Data Source
+    identification:
+      keys:
+        - asset_type
+        - display_name
+      values:
+        asset_type: SapBwDSource
+    fields:
+      # Field key (SapBwSafyrClient.toCubeField/toCubeFieldDimension): the field's display name, or
+      # "<parent key>/<display name>" for an attribute of a characteristic. Kept as one key, since the
+      # depth varies (1 or 2 segments); see the developer decision on field_key* instead.
+      - field_key
+
+  - name: Hana Calculation View
+    identification:
+      keys:
+        - asset_type
+        - display_name
+      values:
+        asset_type: SapBwHanaCalcV
+    fields:
+      # Field key (SapBwSafyrClient.toCubeField/toCubeFieldDimension): the field's display name, or
+      # "<parent key>/<display name>" for an attribute of a characteristic. Kept as one key, since the
+      # depth varies (1 or 2 segments); see the developer decision on field_key* instead.
+      - field_key
