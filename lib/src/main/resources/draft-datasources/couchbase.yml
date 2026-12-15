@@ -1,0 +1,29 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for couchbase; no review possible
+# (the Server.type enum has no couchbase entry; only the generic "custom" type would apply)
+connectorIds:
+  # Private connector id "couchbase" (CouchbaseConnectorFactory.CONNECTOR_ID)
+  - couchbase-preview
+datasource:
+  keys:
+    - type
+    # From connection.url ("Server URL"), a Couchbase connection string
+    # couchbase[s]://host1[:port][,host2[:port]...][?options] passed as is to Cluster.connect.
+    # Proposed reduction: the first host of the list, without scheme, port, user info or options.
+    - host
+    # port is left out: connection strings usually omit it (SDK default bootstrap ports apply),
+    # and an explicit port may be 8091 (HTTP bootstrap) or 11210/11207 (KV) for the same cluster,
+    # so it would not identify the cluster reliably.
+  values:
+    type: couchbase
+datasets:
+  # ZeePath /<bucket>/<scope>/<collection> (private ItemRef.toZeePath)
+  - name: Collection
+    identification:
+      keys:
+        - bucket
+        - scope
+        - collection
+    # Field keys are the top-level document property names (one segment)
+    fields:
+      - field_key
