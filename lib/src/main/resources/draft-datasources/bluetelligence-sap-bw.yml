@@ -1,0 +1,41 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for bluetelligence-sap-bw; no review possible
+#   (the Server type enum has no SAP BW nor Bluetelligence entry; hana is SAP HANA, the database,
+#   not the BW objects this connector reads; custom is a catch-all, not a match)
+
+# SAP BW metadata read from the XML files exported by Bluetelligence Data Lineage
+# (private connector id bluetelligence-sap-bw).
+connectorIds:
+  - bluetelligence-sap-bw-preview
+
+datasource:
+  keys:
+    - type
+    # The connection config has no host or account: connection.path is a local directory of
+    # exported XML files and connection.synchronize.cmd a shell command that refreshes them.
+    # Proposed reduction: the SAP system id (SID) the export was made from, read from the export
+    # file names <Kind>.<SID>.xml (A4H in Buildups.A4H.xml), which is the value passed to
+    # "DataLineage.sh extract-all -s <SID>" in connection.synchronize.cmd. The private connector
+    # does not read it today (it keeps only the <Kind> part of the file name).
+    - system_id
+  values:
+    type: bluetelligence-sap-bw
+
+# Private identity (BluetelligenceZeeneaConverter): one identification property per item,
+#   item_id  = the Bluetelligence entity id, <BW object name>|<BW object type> (e.g. ZPURDW14|ADSO)
+#   field_id = the buildup node id, <field>|<item_id> (e.g. 0CONTRACT|ZPURDW14|ADSO,
+#              CONTRACT|F|ZPUROV01|FBPA: the field part may itself contain "|")
+# Transformations (object type TRFN) are imported as data processes with the same item_id;
+# dataProcesses are left out of this iteration.
+
+datasets:
+  # Every BW object but TRFN (data process) and AREA (InfoArea, folded into the Info Area property):
+  # ADSO, FBPA, HCPR, IOBJ, ... The object type stays inside item_id, as in the private identity.
+  - name: Object
+    identification:
+      keys:
+        - item_id
+    fields:
+      # Proposed reduction: field_key = field_id without its trailing "|<item_id>"
+      # (0CONTRACT for 0CONTRACT|ZPURDW14|ADSO).
+      - field_key
