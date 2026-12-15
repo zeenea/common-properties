@@ -1,0 +1,36 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for dataplex; no review possible
+# (the items are Dataplex catalog entries describing BigQuery tables; ODCS server type bigquery has
+# project (required) and dataset (required), which only the item identification carries here)
+#
+# Layout copied from the google-cloud-v2-connector-plugin public-sdk port:
+# GoogleDataplexConnection.dataSourceIdentifier() and dataplex/client/model/ItemRef.
+connectorIds:
+  - google-dataplex-v2
+datasource:
+  keys:
+    - type
+    # No location key: the connection config has no single clean value. scope.project_id is a
+    # comma-separated list of projects and scope.location_id a region; the port identifies the
+    # datasource by its type only (one datasource per connection, named after the connection code).
+  values:
+    type: dataplex
+datasets:
+  # A Dataplex entry whose name matches
+  # projects/*/locations/*/entryGroups/{entry_group}/entries/bigquery.googleapis.com/projects/{project}/datasets/{dataset}/tables/{table}
+  - name: Table
+    identification:
+      keys:
+        - entry_group  # Dataplex entry group id, e.g. @bigquery
+        - project      # BigQuery project of the table
+        - dataset      # BigQuery dataset of the table
+        - table        # BigQuery table name
+    label:
+      keys:
+        - entry_group
+        - project
+        - dataset
+        - table
+    fields:
+      # top-level field name from the entry's schema aspect
+      - field_key
