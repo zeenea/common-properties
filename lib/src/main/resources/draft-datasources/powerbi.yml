@@ -62,3 +62,16 @@ datasets:
 # Not declared: Warehouse and Lakehouse. PowerBiConnection emits lineage references to them
 # (buildItemReference -> ItemRef.toItemIdentifier for lakehouse/warehouse) but never inventories nor extracts them;
 # their layout is the one of datasources/msfabric.yml.
+
+# REVIEW (from powerbi-connector-plugin, private connector id "powerbi"), to decide in step 4:
+# the layout above follows the msfabric public-sdk port (powerbi-v2); the private powerbi connector
+# proposed instead:
+# - connectorIds: add powerbi-preview (convention <private-id>-preview) next to powerbi-v2.
+# - datasource: a "tenant" key from connection.tenant (PowerBiConfiguration.POWER_BI_TENANT), else the
+#   <tenant> segment of the OAuth endpoint; or keep type only, as msfabric.yml and the port do.
+# - private ZeePaths (ItemRef.toZeePath): report [<workspaceId>.report.<reportId>],
+#   dataset [<workspaceId>.dataset.<datasetId>, <tableName>]: the dot-joined first segment splits into
+#   workspace_id, type, id, matching the keys above.
+# - Report label: [workspace_name, report_name] (private SourcePath <workspaceName>/<reportName>)
+#   instead of [workspace_name, type, name].
+# - dataset item name: "Table" instead of "Semantic Model".
