@@ -1,41 +1,76 @@
+# TIBCO Spotfire (connector tibco-v2-connector-plugin, module public-sdk-no-datasources).
+# Layout copied from the connector's current identifiers (ItemConversions / IdentifierConstants);
+# the connector has no DataSource yet (getDataSource() returns Optional.empty()).
+#
 # ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
 # ODCS v3.2.0: no server type for tibco-spotfire; no review possible
-# (the closest types are "api" and "custom"; not mapped here)
-#
-# TIBCO Spotfire, private connector id "tibco-spotfire"
-# (tibco-connector-plugin, SpotfireConnectorFactory). Visualization connector.
+# ODCS: (for information only) the closest generic server types read in v3.2.0 are `api`
+# ODCS: (field `location`, "The url to the API.") and `custom` (fields `host`, `port`, `path`, ...).
+
+# The connector's own id is tibco-spotfire-v2 (SpotfireConnector.SPOTFIRE_V2_CONNECTOR_ID); it is
+# already a public-SDK connector, so no "-preview" variant exists for it.
 connectorIds:
-  - tibco-spotfire-preview
+  - tibco-spotfire-v2
 
 datasource:
   keys:
     - type
-    # host of config "connection.url" (RestClientConfiguration.API_ENDPOINT, also used as
-    # SpotfireConfiguration.JDBC_URL_CONF). Proposed reduction rule:
-    #   connection.strategy = webservice (default): host of the Spotfire server HTTP(S) URL
-    #   connection.strategy = database: host of the JDBC URL of the Spotfire repository database
-    # The two strategies do not point at the same machine: to be decided by the developer.
+    # Proposed reduction rule: host of `connection.url` (SpotfireConfiguration.URL /
+    # RestClientConfiguration.API_ENDPOINT), lower-cased.
+    # With connection.strategy = webservice (default) it is the Spotfire server URL;
+    # with connection.strategy = database it is the JDBC URL of the Spotfire library database,
+    # so the host is the database host, not the Spotfire server one (to be decided).
     - host
-    # port of the same URL; when absent, the scheme default (443 for https, 80 for http)
+    # Proposed reduction rule: port of `connection.url`; the scheme's default port (80/443) when absent.
     - port
   values:
     type: tibco-spotfire
 
 datasets:
-  # ZeePath built by ItemRef.toZeePath() for ItemType.DATASET:
-  #   "§dataset" / <library path segments of the DXP visualization, its name included> / <data table name>
-  # The library path depth varies, hence the list key. The constant prefix keeps its ZeePath position.
-  - name: Data Table
+  # A data table of a Spotfire analysis (DXP file).
+  # Current identifier: type=datasets / path / analysis_name / dataset_name
+  # (ItemConversions.itemIdentifier / datasetIdentifier).
+  - name: Dataset
     identification:
       keys:
-        - item_type
-        - path*
-        - table
+        - type
+        # Library folders of the analysis joined with "/" (ItemRef.path, IdentifierConstants.PATH).
+        # The connector omits this key when the analysis is at the library root.
+        - path
+        - analysis_name
+        - dataset_name
       values:
-        item_type: "§dataset"
+        type: datasets
+    label:
+      keys:
+        - type
+        # One `folder` property per library folder (ItemConversions.labelIdentifier).
+        - folder*
+        - analysis_name
+        - dataset_name
+      values:
+        type: datasets
+    # Field identifier = dataset identifier + field_name (ItemConversions.fieldIdentifierForDataset).
     fields:
-      - field_key
+      - field_name
 
-# Left out in this iteration (dataProcesses and visualizations), layout recorded for later:
-#   Visualization (ItemType.VISUALIZATION): <library path segments, name included>          -> path*
-#   Data process  (ItemType.DATAPROCESS):   "§dataprocess" / <path segments> / "import <table>" -> item_type, path*, name
+# Not declared in this iteration (visualizations are out of scope of the skill), kept for review:
+# visualizations:
+#   # A Spotfire analysis (DXP file). Current identifier: type=visualizations / path / analysis_name.
+#   - name: Analysis
+#     identification:
+#       keys: [type, path, analysis_name]
+#       values: {type: visualizations}
+#     label:
+#       keys: [type, folder*, analysis_name]
+#       values: {type: visualizations}
+
+# REVIEW (from tibco-connector-plugin, private connector id "tibco-spotfire"), to decide in step 4:
+# the layout above follows the tibco-v2 public-SDK identifiers; the private connector proposed instead:
+# - connectorIds: tibco-spotfire-preview (convention <private-id>-preview), next to tibco-spotfire-v2.
+# - datasource: same host/port reduction of connection.url (agreed by both runs).
+# - dataset "Data Table" from the private ZeePath (ItemRef.toZeePath, ItemType.DATASET):
+#   "§dataset" / <library path segments, DXP name included> / <data table name>
+#   -> keys [item_type, path*, table], values {item_type: "§dataset"}, fields [field_key].
+# - layout recorded for later: Visualization <library path segments, name included> -> path*;
+#   Data process "§dataprocess" / <path segments> / "import <table>" -> item_type, path*, name.
