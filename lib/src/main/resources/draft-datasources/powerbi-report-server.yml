@@ -1,0 +1,55 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for powerbi-report-server; no review possible
+# (the Server.type enum has no Power BI Report Server / SSRS entry; only the generic "custom" type exists,
+#  whose fields include host, port and endpointUrl)
+# ODCS: no visualization or report concept in v3.2.0 (data contracts describe datasets and their servers only)
+#
+# Draft written from msfabric-connector-plugin private-sdk (PowerBiReportServerConnector, private connector id
+# PowerBIReportServer). No public-sdk port exists yet for this connector.
+connectorIds:
+  - PowerBIReportServer-preview
+
+datasource:
+  keys:
+    - type
+    - host  # from connection.url ("Report Server Url")
+    - port  # from connection.url ("Report Server Url")
+    # Reduction rule (to validate): connection.url is a full URL (e.g. https://<server>/reports);
+    # keep its host, lowercased, and its port, defaulting to the scheme port (443 for https, 80 for http)
+    # when the URL has none. The URL path (report server virtual directory) is dropped.
+  values:
+    type: powerbi-report-server
+
+visualizations:
+  # ZeePath(<CatalogItemType>, <uuid>) built by extractZeePath for PowerBIReport, Report and MobileReport items
+  - name: Report
+    identification:
+      keys:
+        - type  # CatalogItemType name: PowerBIReport, Report or MobileReport (variable, not a constant)
+        - id  # catalog item UUID
+
+datasets:
+  # Shared dataset of a paginated report: ZeePath(DataSet, <uuid>) built by extractZeePath
+  - name: Shared Dataset
+    identification:
+      keys:
+        - type
+        - id  # catalog item UUID of the DataSet
+      values:
+        type: DataSet
+    fields:
+      - field_key  # SourceField.useNameAsKey: the field name
+
+  # Fallback when the shared dataset has no type in the API response:
+  # itemChildPath(report ZeePath, dataset id) = ZeePath(<report CatalogItemType>, <report uuid>, <dataset uuid>)
+  - name: Report Shared Dataset
+    identification:
+      keys:
+        - report_type  # CatalogItemType of the parent report
+        - report_id  # parent report UUID
+        - id  # DataSet UUID
+    fields:
+      - field_key
+
+# Not declared: embedded data sources (ZeePath(<report type>, <report uuid>, <datasource uuid>) built by
+# extractDataSource), their extraction is commented out in PowerBiReportServerConnector.extractEmbeddedDatasets.
