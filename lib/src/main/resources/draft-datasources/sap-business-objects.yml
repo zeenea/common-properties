@@ -1,0 +1,68 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for sap-business-objects; no review possible
+# (closest generic types are api, with location = the API url, and custom; none is SAP BusinessObjects specific)
+# ODCS: no visualization or data process concept in v3.2.0 (data contracts describe datasets and their
+# servers only), so the visualizations and dataProcesses below have no ODCS counterpart
+
+# SAP BusinessObjects, private connector id sap-bo (sap-connector-plugin, package zeenea.connector.sap.bo).
+connectorIds:
+  - sap-bo-preview
+
+datasource:
+  keys:
+    - type
+    # host and port both come from connection.url (RestClientConfiguration.API_ENDPOINT), a full URL
+    # such as https://<server>:<port>/biprws. Reduction rule (to be validated): host of the URL,
+    # lower-cased; port of the URL, or the scheme default (443 for https, 80 for http) when absent.
+    # Path, query and credentials of the URL are dropped.
+    - host  # from connection.url
+    - port  # from connection.url
+  values:
+    type: sap-business-objects
+
+visualizations:
+  # ZeePath [<documentId>] (ItemRef.documentItem): a single segment, no constant. ItemRef.parse also
+  # accepts [document, <documentId>], but the connector never emits it.
+  - name: Document
+    identification:
+      keys:
+        - document_id
+    fields:
+      - field_key
+
+datasets:
+  # ZeePath [universe, <universeId>] (ItemRef.universeItem). Field key: the universe item id.
+  - name: Universe
+    identification:
+      keys:
+        - type
+        - universe_id
+      values:
+        type: universe
+    fields:
+      - field_key
+
+  # ZeePath [<documentId>, data_provider, <dataProviderId>], built inline in
+  # BusinessObjectConnector.getSourceDataProviders. Field key: the dictionary expression id.
+  - name: Data Provider
+    identification:
+      keys:
+        - document_id
+        - type
+        - data_provider_id
+      values:
+        type: data_provider
+    fields:
+      - field_key
+
+dataProcesses:
+  # ZeePath [<documentId>, data_process, <dataProviderId>], built inline in
+  # BusinessObjectConnector.toSourceUniverseProcess: the import of a universe into a data provider.
+  - name: Universe Import
+    identification:
+      keys:
+        - document_id
+        - type
+        - data_provider_id
+      values:
+        type: data_process
