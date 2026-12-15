@@ -1,0 +1,29 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for mongodb; no review possible
+# (the Server.type enum has no mongodb entry; only the generic "custom" server type would apply)
+connectorIds:
+  # private ConnectorId("Mongodb") + "-preview"
+  - Mongodb-preview
+datasource:
+  keys:
+    - type
+    # host: from connection.url (a MongoDB connection string, mongodb:// or mongodb+srv://).
+    #   Reduction rule (proposed): the first host of the connection string host list
+    #   (com.mongodb.ConnectionString#getHosts().get(0)), without credentials, database or options;
+    #   for mongodb+srv:// the SRV host name.
+    - host
+    # port: from connection.url, port of that same first host;
+    #   27017 (MongoDB default) when the connection string gives none, including mongodb+srv://.
+    - port
+  values:
+    type: mongodb
+datasets:
+  - name: Collection
+    identification:
+      # private ZeePath: /<database>/<collection> (MongodbConnector.path / zeePathToMongodbCollection)
+      keys:
+        - database
+        - collection
+    fields:
+      # single segment: nested document fields keep their dotted path as one value (address.geo.lat)
+      - field_key
