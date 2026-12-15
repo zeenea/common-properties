@@ -1,9 +1,32 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# (server type athena: schema (required), stagingDir, catalog, regionName, workgroup)
+#
+# Private connector aws-athena, ZeePath (AthenaConnector / athena.client.model.ItemRef):
+#   [awsRegion, catalogName, databaseName, tableName]
+# Proposed mapping (same choice as datasources/aws-glue-datacatalog.yml): the region is the
+# connection's region (one per connection), so it goes to the datasource; the other segments are
+# the dataset identification keys, in ZeePath order.
+connectorIds:
+  - aws-athena-preview
 datasource:
   keys:
     - type
-    - schema
-    - stagingDir
-    - catalog
-    - regionName
+    # connection.aws.region (AWS Region); when unset, the AWS SDK default region provider chain
+    # resolves it. It is the value the connector writes in ZeePath segment 1 (client.getRegion()).
+    - region  # ODCS: named regionName in ODCS; key names are frozen once registered
+    # No account key: the Athena connection has no account entry (the account is implied by the
+    # credentials). connection.aws.url (endpoint override) is not an identity of the data.
+    # ODCS: suggests adding workgroup (The Athena workgroup to use) -- not in the connection config
+    # ODCS: suggests adding stagingDir (S3 query result location) -- not in the connection config; a query output location, not where the data lives
   values:
     type: athena
+datasets:
+  - name: Table
+    identification:
+      keys:
+        - catalog  # ODCS: matches server field catalog ("Identify the name of the Data Source, also referred to as a Catalog.")
+        - schema  # ODCS: matches server field schema ("Identify the schema in the data source in which your tables exist."); the Athena database (ZeePath databaseName)
+        - table  # ODCS: no server field (a table is a schema object in ODCS, not a server location)
+    # Field key = column name (AthenaConnector.getSourceFields: key(column.name()))
+    fields:
+      - field_key
