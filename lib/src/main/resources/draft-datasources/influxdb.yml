@@ -1,0 +1,28 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for influxdb; no review possible
+#   (the Server.type enum has no influxdb entry; only the generic "custom" type would apply)
+connectorIds:
+  - InfluxDB-preview # private connector id "InfluxDB" (InfluxdbConnectorFactory.connectorId)
+datasource:
+  keys:
+    - type
+    # host and port are reduced from the single "connection.url" entry (e.g. http://localhost:8086):
+    #   host = URL host, lowercased; port = URL port, or 8086 (InfluxDB default) when the URL has none.
+    #   Scheme (http/https) and path are dropped.
+    - host # from connection.url (host part)
+    - port # from connection.url (port part, default 8086)
+  values:
+    type: influxdb
+datasets:
+  # ZeePath /<database>/<measurement> (InfluxdbConnector.databaseInventory / extractInfluxTs).
+  # A measurement may be a virtual name with "*" when inventory.measurement_partition.pattern matches.
+  - name: Measurement
+    identification:
+      keys:
+        - database
+        - measurement
+    # Private field key has two segments: name and native type
+    # (SourceField.useNameAndTypeAsKey, e.g. ["degrees", "float"], ["location", "tag"], ["time", "timestamp"]).
+    fields:
+      - field_name
+      - native_type
