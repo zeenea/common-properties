@@ -1,0 +1,30 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for open-data-gouv; no review possible
+# ODCS: closest generic server type is "api" (ApiServer, single required field "location": "The url to the API."); not applied
+
+# The connector is public-SDK only (no private-sdk module): its connector id is used as is, without a -preview suffix.
+connectorIds:
+  - open-data-gouv
+
+datasource:
+  keys:
+    - type
+    # No location key: the port's DataSourceIdentifier (OpenDataGouvInventoryConnection.DATA_SOURCE_IDENTIFIER)
+    # only carries type. The only location entry in the config is connection.url (RestClientConfiguration.API_ENDPOINT,
+    # default https://www.data.gouv.fr/api/1, overridable e.g. for a mock); a host key reduced from it is left to review.
+  values:
+    type: open-data-gouv
+
+datasets:
+  - name: Dataset
+    identification:
+      keys:
+        # data.gouv.fr dataset id (OdgDataset.getId), ItemIdentifier key "id"
+        - id
+    label:
+      keys:
+        # dataset title (OdgDataset.getTitle), LabelIdentifier key "name"
+        - name
+    fields:
+      # CSV column name of the main resource, deduplicated by FieldUtil.from; the port uses key "name", not field_key
+      - name
