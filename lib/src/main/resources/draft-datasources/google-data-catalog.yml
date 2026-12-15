@@ -1,0 +1,32 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for google-data-catalog; no review possible (Data Catalog is a metadata catalog, not a server)
+# ODCS: the items are BigQuery tables, whose ODCS server type is bigquery (project (required), dataset (required));
+# the dataset keys below are compared to it for information only.
+# Private connector: GoogleDataCatalogConnectorFactory (ConnectorId "google-cloud.data-catalog").
+# It only imports BigQuery tables (SearchCatalogResult with a BigQuery linked resource).
+connectorIds:
+  - google-cloud.data-catalog-preview
+datasource:
+  keys:
+    - type
+    # No location key: the connection scope is a list of organisations (scope.organisation_id) and/or
+    # projects (scope.project_id) searched through the global Data Catalog API, so there is no single
+    # place the data comes from; the BigQuery project is part of each item's identity instead.
+  values:
+    type: google-data-catalog
+datasets:
+  # Private ZeePath: [ "bigquery", <project>, <dataset>, <table> ]
+  # (GoogleDataCatalogConnector.bigQueryEntryPath / doExtractItems, constant BIGQUERY_PATH_PREFIX)
+  - name: Table
+    identification:
+      keys:
+        - system  # ODCS: no server field (the integrated system is the ODCS server type itself, bigquery)
+        - project  # ODCS: matches bigquery server field project ("The GCP project name.")
+        - dataset  # ODCS: matches bigquery server field dataset ("The GCP dataset name.")
+        - table  # ODCS: no server field (a table is a schema object in ODCS, not a server location)
+      values:
+        system: bigquery
+    fields:
+      # one value: the column name, nested RECORD columns joined with "." (address.geo.lat), as the
+      # private connector does (ColumnDesc name built by extractColumn)
+      - field_key

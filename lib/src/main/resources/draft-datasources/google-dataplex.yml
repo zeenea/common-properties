@@ -1,0 +1,27 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for google-dataplex; no review possible
+# Private connector: GoogleDataplexConnectorFactory (ConnectorId "google-dataplex").
+connectorIds:
+  - google-dataplex-preview
+datasource:
+  keys:
+    - type
+    # No location key: the connection config gives a scope (scope.project_id, scope.location_id) used
+    # to list lakes through the global Dataplex API; project and location are part of each item's
+    # identity instead (they are the first ZeePath segments).
+  values:
+    type: google-dataplex
+datasets:
+  # Private ZeePath: [ <projectId>, <locationId>, <lakeId>, <zoneId>, <entityId> ]
+  # (dataplex.client.model.ItemRef.toZeePath)
+  - name: Entity
+    identification:
+      keys:
+        - project
+        - location
+        - lake
+        - zone
+        - entity
+    fields:
+      # one value: the Dataplex schema field name (GoogleDataplexConnector.getSourceFields)
+      - field_key
