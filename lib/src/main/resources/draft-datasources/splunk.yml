@@ -1,0 +1,33 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for splunk; no review possible
+# ODCS: (info, not a finding) the server type enum has generic "api" (single field: location, the API url)
+#   and "custom" types; neither is Splunk-specific, so no key is suggested or removed.
+connectorIds:
+  - splunk-preview
+
+datasource:
+  keys:
+    - type
+    # host: from connection.url (RestClientConfiguration.API_ENDPOINT), e.g. https://splunk:8089/.
+    # Reduction rule (taken from the public-sdk port, SplunkDataSource.host): keep only the URI host,
+    # without scheme, port or path; fall back to the raw url when it has no host.
+    # Port is deliberately not kept, as in the port.
+    - host
+  values:
+    type: splunk
+
+datasets:
+  # Private ZeePath [applicationName, modelName, datasetName] (ItemRef.toZeePath)
+  - name: Dataset
+    identification:
+      keys:
+        - application
+        - datamodel
+        - dataset
+    label:
+      keys:
+        - application
+        - datamodel
+        - dataset
+    fields:
+      - field_key
