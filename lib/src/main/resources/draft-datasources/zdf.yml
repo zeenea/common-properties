@@ -1,0 +1,35 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for zdf; no review possible
+# (closest generic entry is server type "custom", whose fields include location and path; not mapped here)
+#
+# ZDF (Zeenea Descriptor Format): the connector reads user-written ".zeenea" descriptor files from a local
+# folder or a Git repository. Item identities are chosen by the descriptor author, not by a source system.
+# Only datasets are declared in this iteration; the same plugin also emits transformations
+# (connector zdf-lineage, default ZeePath transformation/<name>) and reports
+# (connector zdf-visualization, default ZeePath report/<name>).
+connectorIds:
+  - zdf-dataset-preview
+datasource:
+  keys:
+    - type
+    # connection.git.repository (Git repository URL); absent when descriptors are read from a local folder.
+    # Proposed reduction: the URL without credentials (user-info), without a trailing ".git" and without a
+    # trailing "/", e.g. https://user@github.com/org/repo.git -> https://github.com/org/repo
+    # connection.git.branch is left out: the same descriptors on another branch describe the same items.
+    - repository
+    # connection.path (Folder path): the local folder (or single .zeenea file), or the folder relative to
+    # the Git repository root when a repository is set (empty -> repository root).
+    - path
+  values:
+    type: zdf
+datasets:
+  - name: Dataset
+    identification:
+      keys:
+        # One value per ZeePath segment, taken from the descriptor's "path" (leading "/" removed, split on
+        # unescaped "/", "\/" unescaped to "/"). When the descriptor has no path, the ZeePath is
+        # dataset/<name>, i.e. path = [dataset, <name>].
+        - path*
+    fields:
+      # field key = the descriptor field "name" (one segment)
+      - field_key
