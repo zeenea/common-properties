@@ -1,0 +1,35 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for dataiku; no review possible
+# (for information only, not a mapping: the generic server types are api (location: the API url)
+# and custom (host, port, project, dataset, ... all optional))
+connectorIds:
+  - dataiku-preview
+datasource:
+  keys:
+    - type
+    # host and port reduced from the "Connection > API endpoint" entry (RestClientConfiguration.API_ENDPOINT),
+    # a full URL such as https://dss.example.com:11200/: host = URI host (lower-cased), port = URI port,
+    # or the scheme default (443 for https, 80 for http) when the URL has none. The URL path is dropped.
+    - host  # from API_ENDPOINT (URI host)
+    - port  # from API_ENDPOINT (URI port, else scheme default)
+  values:
+    type: dataiku
+datasets:
+  # private ZeePath: [projectKey, datasetName] (ItemRef.toZeePath)
+  - name: Dataset
+    identification:
+      keys:
+        - project_key
+        - dataset_name
+    fields:
+      - field_key
+dataProcesses:
+  # private ZeePath: [projectKey, datasetName, "lineage"] (import process built when lineage is enabled)
+  - name: Dataset Import
+    identification:
+      keys:
+        - project_key
+        - dataset_name
+        - kind
+      values:
+        kind: lineage
