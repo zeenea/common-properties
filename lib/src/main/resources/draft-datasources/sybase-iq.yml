@@ -1,0 +1,26 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for sybase-iq; no review possible
+# Connector: jdbc-connector-plugin, SybaseIQConnectorFactory (private id "SybaseIQ", ConnectorMode.MonoCatalog)
+connectorIds:
+  - SybaseIQ-preview
+datasource:
+  keys:
+    - type
+    # connection.hostname (Host), used as is (lower-cased).
+    - host
+    # connection.port (Port); the connector defaults to 2638 when absent.
+    - port
+  values:
+    type: sybase-iq
+datasets:
+  - name: Table
+    identification:
+      # Private ZeePath: schema/table (MonoCatalog). catalog is connection.database (ServiceName),
+      # or the server's default database when it is not set; added to follow the catalog/schema/table
+      # layout of the other RDBMS YAMLs.
+      keys:
+        - catalog
+        - schema
+        - table
+    fields:
+      - field_key
