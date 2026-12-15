@@ -1,8 +1,37 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS: server type "denodo" ($defs/ServerSource/DenodoServer) has fields host (required), port (required), database (optional).
+# ODCS: in ODCS, host/port are those of the Denodo (VDP) server; here they come from the Data Catalog REST endpoint,
+#   because one connection inventories several VDP servers (vdp_server.list); the VDP server is the first item key (server_url).
+
+connectorIds:
+  - denodo-preview
+
 datasource:
   keys:
     - type
-    - host
-    - port
-    - database
+    # Reduction rule (to confirm in review): host and port of the Denodo Data Catalog URL,
+    # config RestClientConfiguration.API_ENDPOINT (key connection.url); the port defaults to
+    # the URL scheme's default (80/443) when absent.
+    - host # host of connection.url  # ODCS: matches DenodoServer.host (ODCS means the VDP server host)
+    - port # port of connection.url  # ODCS: matches DenodoServer.port (ODCS means the VDP server port)
+    # database removed from the previous draft: the connection has no database setting and the
+    # VDP database is a per-view ZeePath segment (see datasets.View.identification.database).
+    # ODCS: DenodoServer.database exists (optional) but is kept as an item key, not a datasource key.
+    # jdbc url (connection.jdbc.url) is only used for lineage to physical sources; not an identity.
   values:
     type: denodo
+
+datasets:
+  # Private ZeePath (ViewRef.toZeePath): [serverUrl, databaseName, viewName]
+  - name: View
+    identification:
+      keys:
+        - server_url # VDP server URL as returned by the Data Catalog (Server.url), kept verbatim  # ODCS: no matching field (ODCS has one server per contract)
+        - database # Denodo virtual database (View.db)  # ODCS: matches DenodoServer.database
+        - view # view name (View.name)
+    fields:
+      - field_key # Field.name
+
+# Not declared in this iteration (dataProcesses left out by the skill):
+#   SourceProcess "CREATEVIEW <view>", private ZeePath (ViewRef.processZeePath):
+#   ["view", serverUrl, databaseName, viewName]
