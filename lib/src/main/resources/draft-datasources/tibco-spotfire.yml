@@ -1,0 +1,41 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for tibco-spotfire; no review possible
+# (the closest types are "api" and "custom"; not mapped here)
+#
+# TIBCO Spotfire, private connector id "tibco-spotfire"
+# (tibco-connector-plugin, SpotfireConnectorFactory). Visualization connector.
+connectorIds:
+  - tibco-spotfire-preview
+
+datasource:
+  keys:
+    - type
+    # host of config "connection.url" (RestClientConfiguration.API_ENDPOINT, also used as
+    # SpotfireConfiguration.JDBC_URL_CONF). Proposed reduction rule:
+    #   connection.strategy = webservice (default): host of the Spotfire server HTTP(S) URL
+    #   connection.strategy = database: host of the JDBC URL of the Spotfire repository database
+    # The two strategies do not point at the same machine: to be decided by the developer.
+    - host
+    # port of the same URL; when absent, the scheme default (443 for https, 80 for http)
+    - port
+  values:
+    type: tibco-spotfire
+
+datasets:
+  # ZeePath built by ItemRef.toZeePath() for ItemType.DATASET:
+  #   "§dataset" / <library path segments of the DXP visualization, its name included> / <data table name>
+  # The library path depth varies, hence the list key. The constant prefix keeps its ZeePath position.
+  - name: Data Table
+    identification:
+      keys:
+        - item_type
+        - path*
+        - table
+      values:
+        item_type: "§dataset"
+    fields:
+      - field_key
+
+# Left out in this iteration (dataProcesses and visualizations), layout recorded for later:
+#   Visualization (ItemType.VISUALIZATION): <library path segments, name included>          -> path*
+#   Data process  (ItemType.DATAPROCESS):   "§dataprocess" / <path segments> / "import <table>" -> item_type, path*, name
