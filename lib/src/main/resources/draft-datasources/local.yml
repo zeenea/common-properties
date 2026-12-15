@@ -1,7 +1,34 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS: server type "local" -> $defs/ServerSource/LocalServer (fields: path, format, encoding; required: path, format)
+#
+# Connector: local-filesystem-connector-plugin (private connector id "local-filesystem",
+# FileSystemKind "local"). Item ZeePaths are built in connector-filesystem-commons
+# (FilePath.toZeepath / DatasetRef), not in the connector repo.
+connectorIds:
+  - local-filesystem-preview
 datasource:
   keys:
     - type
-    - path
-    - format
+    # config entry inventory.root (LocalFileSystemConnectorFactory, FileSystemCommonConfiguration.inventoryRoot):
+    # absolute directory on the agent host; item paths are relative to it.
+    # Reduction rule: the configured value as is (no normalisation proposed; a trailing "/" or a symlink
+    # gives a different datasource).
+    - path # ODCS: matches LocalServer.path ("The relative or absolute path to the data file(s)")
+    # format removed from the previous draft: it is not a connection setting. One connection inventories
+    # several formats (inventory.extension.csv/parquet/orc/avro/xml/json); the format is per dataset.
+    # ODCS: suggests adding format (required in LocalServer: "The format of the file(s)"); per dataset here, not per datasource
+    # ODCS: suggests adding encoding ("The expected character encoding for data payloads exposed through this server"); no such connection setting in this connector
   values:
     type: local
+datasets:
+  - name: Dataset
+    identification:
+      keys:
+        # ZeePath = FilePath.toZeepath: one segment per path element below inventory.root, variable length.
+        # inventory.strategy "legacy": the dataset folder or file path (e.g. csv/test_infer_with_header);
+        # inventory.strategy "standard": same, last segment suffixed with the format extension
+        # (DatasetRef StandardDatasetRef / StandardMarkedDatasetRef, e.g. folder/file.csv, parquet.parquet).
+        # An empty folder name is encoded as U+2215 in the ZeePath.
+        - relative_path* # ODCS: no dataset-level field in LocalServer (path may point to files or a glob); not mapped
+    fields:
+      - field_key
