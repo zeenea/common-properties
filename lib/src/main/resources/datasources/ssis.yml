@@ -8,3 +8,15 @@ dataProcesses:
     identification:
       keys:
         - id
+
+# ---------------------------------------------------------------------------------------------------
+# MISMATCH REPORT: define-connector-referential run of 2026-12-15 (report only).
+# Nothing above was changed. Each entry compares this file with the named connector code.
+# To be reviewed before any change: keys in datasources/ must never be removed or renamed.
+# ---------------------------------------------------------------------------------------------------
+# - [sqlserver-services-connector-plugin] ssis (datasources/ssis.yml, report only, not edited): no mismatch found in the identity layout.
+#     public-sdk IntegrationServicesConnection uses the generated SSISDataSourceIdentifier.of()
+#     (datasource keys [type]) and SSISProcessIdentifier.of(process.getId()) (dataProcess 'process' keys
+#     [id]). Both match the YAML. One small note: ssis.yml has no connectorIds section, while the public
+#     connector exposes getConnectorId() (CONNECTOR_ID constant, value not checked). It is up to you
+#     whether to add one when you promote it.

@@ -1,7 +1,34 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# (server type kafka: host (required), format, encoding)
+connectorIds:
+  - kafka-preview
 datasource:
   keys:
     - type
-    - host
-    - format
+    # Reduction rule: connection.bootstrap_servers is a space-separated list of Kafka servers
+    # ("host1:9092 host2:9092"). The datasource takes the FIRST server of the list, split into
+    # host and port. The same rule must be applied in the connector's KafkaDataSource.
+    - host  # connection.bootstrap_servers: host of the first server  # ODCS: matches server field host ("The bootstrap server of the kafka cluster."), which keeps the port inside it (e.g. broker:9092)
+    - port  # connection.bootstrap_servers: port of the first server  # ODCS: not in server type kafka (ODCS puts the port in host); proposed removal
+    # format, a key of the previous draft, is dropped: it has no connection config entry. The
+    # message format is per topic in this connector (technical metadata "Topic Format", the value
+    # schema type), not per cluster.
+    # connection.schema_registry_url is not part of the identity: it serves the schemas, not the topics.
+    # ODCS: suggests adding format ("The format of the messages.", default json); per topic in this connector, see above
+    # ODCS: suggests adding encoding ("The expected character encoding for data payloads exposed through this server"); no config entry for it
   values:
     type: kafka
+datasets:
+  # A topic. Private ZeePath: [topic, <topic name>] (KafkaTopicPath.toZeePath).
+  - name: Topic
+    identification:
+      keys:
+        - type  # constant first ZeePath segment "topic"
+        - topic  # ODCS: no server field (a topic is a schema object in ODCS, not a server location)
+      values:
+        type: topic
+    # Private field key: [key|value, <field name>]: "key" for a field of the record key schema,
+    # "value" for a field of the record value schema (KafkaConnector.toSourceField).
+    fields:
+      - record_part
+      - field_key

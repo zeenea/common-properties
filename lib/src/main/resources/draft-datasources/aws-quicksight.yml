@@ -1,8 +1,18 @@
+# ODCS v3.2.0: no server type for aws-quicksight; no review possible
+# (read on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json,
+# Server.type enum has no quicksight entry; ODCS has no visualization/dashboard concept either)
+#
+# Public-SDK connector aws-quicksight (public-sdk module). Its datasource already uses the generated
+# AwsQuickSightDataSourceIdentifier.of(region, account): datasource keys must not change.
+# Its item identifiers are still built by hand (QuickSightInventoryUtils, QuickSightModel) and differ
+# from the datasets below (type values, created_time key, key order): see the review report.
+connectorIds:
+  - aws-quicksight
 datasource:
   keys:
     - type
-    - region
-    - account
+    - region  # connection.aws.region
+    - account  # connection.quicksight.aws_account_id
   values:
     type: aws-quicksight
 

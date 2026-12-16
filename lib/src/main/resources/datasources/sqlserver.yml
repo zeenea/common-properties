@@ -24,3 +24,37 @@ dataProcesses:
         - procedure
       values:
         procedure_marker: stored_proc
+
+# ---------------------------------------------------------------------------------------------------
+# MISMATCH REPORT: define-connector-referential run of 2026-12-15 (report only).
+# Nothing above was changed. Each entry compares this file with the named connector code.
+# To be reviewed before any change: keys in datasources/ must never be removed or renamed.
+# ---------------------------------------------------------------------------------------------------
+# - [jdbc-connector-plugin] sqlserver.yml: the YAML declares [catalog, schema, table]. The private ZeePath is
+#     catalog/schema/table only when multiCatalogEnabledConf is true; otherwise it is schema/table.
+# - [jdbc-connector-plugin] None of the 12 existing datasources/ YAMLs declares connectorIds (expected per the skill: Oracle-
+#     preview, DB2-preview, Mysql-preview, mariadb-preview, PgSql-preview, AWSRedshift-preview, SqlServer-
+#     preview, Snowflake-preview, generic-jdbc-preview, actian-zen-preview, actian-ingres-preview, actian-
+#     informix-preview). The repo convention leaves connectorIds out for generic engines.
+# - [jdbc-connector-plugin] Datasource host/port vs config: every existing JDBC YAML (except snowflake) declares host+port, but
+#     the connectors only take connection.url (JdbcUrl). No reduction rule (URL -> host, port, default
+#     port) is written in any of these YAMLs.
+# - [jdbc-connector-plugin] Data processes not declared: the common JdbcCrawler emits view lineage processes with path
+#     'view'/<tableRef segments> (for connectors with viewLineageEnabledConf), and db2 (SqlDb2Crawler)
+#     emits 'stored_proc'/schema/routine. Only snowflake.yml and sqlserver.yml declare dataProcesses. Out
+#     of scope for this iteration; listed for information only.
+# - [sqlserver-connector-plugin] No connectorIds section in datasources/sqlserver.yml. The connector declares CONNECTOR_ID =
+#     "sqlserver-v2" (SqlServerConnector.java:33). The skill convention would be <private-id>-preview, but
+#     this connector is already a public-SDK connector with its own id, so the right value needs a
+#     developer decision.
+# - [sqlserver-connector-plugin] The YAML has no comment linking host/port to their config entry. In the code both come from
+#     UrlParser applied to connection.url (SqlServerConfiguration). The reduction rule (JDBC URL -> host +
+#     port) is not written down, and port is an empty string when the URL has no port.
+# - [sqlserver-connector-plugin] Code side, not a YAML key mismatch: getDataSources() builds the type/host/port identifier by hand
+#     (SqlServerConnection.java ~L95-108) instead of using the generated
+#     SqlserverDataSourceIdentifier.of(host, port) that the rest of the class uses. The keys match the
+#     YAML.
+# - [sqlserver-connector-plugin] Code side, not a YAML key mismatch: the ProcedureLineage DataProcess identifier is built by hand
+#     with literals "procedure_marker"="stored_proc" and "procedure" (SqlServerConnection.java ~L366-372)
+#     instead of a generated class. The keys and their order (procedure_marker, catalog, schema,
+#     procedure) match the YAML dataProcesses entry.

@@ -12,3 +12,22 @@ dataProcesses:
         - group
         - project
         - job
+
+# ---------------------------------------------------------------------------------------------------
+# MISMATCH REPORT: define-connector-referential run of 2026-12-15 (report only).
+# Nothing above was changed. Each entry compares this file with the named connector code.
+# To be reviewed before any change: keys in datasources/ must never be removed or renamed.
+# ---------------------------------------------------------------------------------------------------
+# - [matillion-connector-plugin] matillion-etl.yml: there is no `connectorIds` section. The connector IDs in the code are private
+#     `matillion` (MatillionConnectorFactory) and public `matillion-v2`
+#     (v2/etl/MatillionConnector.CONNECTOR_ID). The public ID does not follow the `<private-id>-preview`
+#     convention.
+# - [matillion-connector-plugin] matillion-etl.yml datasource keys [type, host, port] match
+#     MatillionEtlDataSourceIdentifier.of(endpoint.getHost(), String.valueOf(endpoint.getPort())). The
+#     YAML has no comment linking host/port to their config entry (API endpoint URI) and does not state
+#     the reduction rule. Code behaviour: when the endpoint URI has no explicit port, port = "-1"
+#     (String.valueOf(URI.getPort())). The default port is not resolved, so https://x and https://x:443
+#     produce different datasource identities.
+# - [matillion-connector-plugin] Neither YAML has a `datasets` section. The connector produces only DataProcess items (no Dataset
+#     ZeePaths). Its lineage references point to other technologies' referentials: snowflake, redshift and
+#     generic-jdbc tables, through MatillionExternalReference.

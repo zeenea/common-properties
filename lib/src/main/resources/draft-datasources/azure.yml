@@ -1,8 +1,36 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# (server type azure: location (required, URI of the files, globs allowed), format (required), encoding, delimiter)
+#
+# Azure Data Lake Storage Gen2: connector ADLSGen2 of azure-connector-plugin (a file system connector).
+# The previous draft keys location, format and delimiter were the ODCS AzureServer fields: they describe one
+# set of files (a path with globs and its format), not the storage the connector reads. They are replaced
+# by the storage account below, and the path moves to the dataset identification.
+connectorIds:
+  - ADLSGen2-preview
 datasource:
   keys:
     - type
-    - location
-    - format
-    - delimiter
+    # config connection.account_name (required): the storage account; the connector calls
+    # https://<account_name>.dfs.core.windows.net.
+    # Reduction rule for references from other connectors (azure-datafactory only knows the host of the
+    # linked service URL): account_name = first DNS label of <account_name>.dfs.core.windows.net
+    # (or <account_name>.blob.core.windows.net).
+    - account_name  # ODCS: not in server type azure; proposed removal (ODCS carries the account in the host of location)
+    # ODCS: suggests adding location (Fully qualified path to Azure Blob Storage or Azure Data Lake Storage (ADLS), supports globs.)
+    # ODCS: suggests adding format (File format.)
+    # ODCS: suggests adding encoding (The expected character encoding for data payloads exposed through this server)
+    # ODCS: suggests adding delimiter (Only for format = json. How multiple json documents are delimited within one file)
+    # (in this connector location, format, encoding and delimiter vary per dataset, not per datasource)
   values:
     type: azure
+datasets:
+  # ZeePath built by connector-filesystem-commons (FilePath.toZeepath, DatasetRef):
+  # <container>/<folder>/.../<name>; in standard mode the last segment carries the format suffix
+  # (e.g. sales.csv, events.parquet, orders.delta).
+  - name: Dataset
+    identification:
+      keys:
+        - container  # ODCS: no server field (the container is the first path element of location)
+        - path*  # ODCS: no server field (the rest of the path of location); path segments after the container
+    fields:
+      - field_key

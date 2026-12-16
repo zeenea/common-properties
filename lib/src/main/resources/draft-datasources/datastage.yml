@@ -1,0 +1,40 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for datastage; no review possible
+#
+# IBM DataStage connector (repo datastage-connector-plugin), built directly on the public SDK:
+# no private-sdk ZeePaths and no ItemRef/DataSource yet; the layout below copies the
+# IdentificationProperty keys the connector emits today (DataStageItemMapper).
+# Not to be confused with draft-datasources/ellipsys-datastage.yml (ellipsys-connector-plugin).
+connectorIds:
+  # DataStageConnector.getConnectorId() returns "DataStage Connector" (the README says
+  # "IBM DataStage Connector"). There is no private connector, so no "<private-id>-preview" id.
+  - DataStage Connector
+datasource:
+  keys:
+    - type
+    # No other key: the connector reads DataStage XML exports from the file system.
+    # root_input_path (Global.PATH_CONFIGURATION, defaults to the scanner working directory)
+    # is a local path, not a stable identity of the DataStage server: rejected.
+    # work_directory, file_pattern_to_ignore, add_datasets, include_empty_jobs, dry_run_only,
+    # debug_logging and ollama_* are processing options: rejected.
+  values:
+    type: datastage
+datasets:
+  # Emitted only when add_datasets = true (Global.ADD_DATASETS); missing segments are set to "UNKNOWN".
+  # Identification order copied from DataStageItemMapper: schema, database, table.
+  - name: Table
+    identification:
+      keys:
+        - schema
+        - database
+        - table
+    fields:
+      # Field id is schema/database/table/column; column is the only field-specific segment.
+      - column
+dataProcesses:
+  # DataStageItemMapper: DataProcess.id(IdentificationProperty.of("job", jobName)).
+  # Note: inventory() lists jobs with the key "name", not "job".
+  - name: job
+    identification:
+      keys:
+        - job

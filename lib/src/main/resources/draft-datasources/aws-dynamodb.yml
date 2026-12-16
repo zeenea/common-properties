@@ -1,0 +1,29 @@
+# ODCS v3.2.0: no server type for aws-dynamodb; no review possible
+# (read on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json,
+# Server.type enum has no dynamodb entry)
+#
+# Private connector aws-dynamodb, ZeePath (DynamoDbConnector / dynamodb.client.model.ItemRef):
+#   [region, name]
+# Proposed mapping (same choice as datasources/aws-glue-datacatalog.yml): the region is the
+# connection's region (one per connection), so it goes to the datasource; the table name is the
+# dataset identification key.
+connectorIds:
+  - aws-dynamodb-preview
+datasource:
+  keys:
+    - type
+    # connection.aws.region (AWS Region); when unset, the AWS SDK default region provider chain
+    # resolves it (DynamoDbClient region), which is the value written in ZeePath segment 1.
+    - region
+    # No account key: the DynamoDB connection has no account entry (the account is implied by the
+    # credentials). connection.aws.url (endpoint override) is not an identity of the data.
+  values:
+    type: aws-dynamodb
+datasets:
+  - name: Table
+    identification:
+      keys:
+        - table
+    # Field key = attribute name, suffixed with _<n> when the name is duplicated (common.ExtractKey)
+    fields:
+      - field_key

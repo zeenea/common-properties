@@ -1,0 +1,26 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for greenplum; no review possible
+# Connector: jdbc-connector-plugin, GreenplumConnectorFactory (private id "greenplum", ConnectorMode.MonoCatalog)
+connectorIds:
+  - greenplum-preview
+datasource:
+  keys:
+    - type
+    # connection.url (JdbcUrl), e.g. jdbc:postgresql://<host>:<port>/<database>
+    # Reduction rule (to validate): the host of the URL authority, lower-cased.
+    - host
+    # Reduction rule (to validate): the port of the URL authority; when absent, the PostgreSQL driver default 5432.
+    - port
+  values:
+    type: greenplum
+datasets:
+  - name: Table
+    identification:
+      # Private ZeePath: schema/table (MonoCatalog). catalog is the database of the JDBC URL path,
+      # added to follow the catalog/schema/table layout of the other RDBMS YAMLs (postgresql.yml).
+      keys:
+        - catalog
+        - schema
+        - table
+    fields:
+      - field_key

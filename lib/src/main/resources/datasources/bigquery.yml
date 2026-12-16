@@ -13,3 +13,27 @@ datasets:
     fields:
       # one value per nesting level for RECORD subfields (address.geo.lat -> address, geo, lat)
       - field_key*
+
+# ---------------------------------------------------------------------------------------------------
+# MISMATCH REPORT: define-connector-referential run of 2026-12-15 (report only).
+# Nothing above was changed. Each entry compares this file with the named connector code.
+# To be reviewed before any change: keys in datasources/ must never be removed or renamed.
+# ---------------------------------------------------------------------------------------------------
+# - [google-cloud-connector-plugin] bigquery.yml (in datasources/, report only, not edited): the fields entry is `field_key*`, one value
+#     per nesting level. The private BigQuery connector (BigQueryClient.extractField,
+#     SourceField.useNameAsKey) emits ONE key segment holding the dotted name (address.geo.lat). The
+#     public port must split the name on '.'. BigQuery column names cannot contain '.', so the split loses
+#     nothing, but it changes the field key layout compared with the private connector.
+# - [google-cloud-connector-plugin] bigquery.yml: the BigQuery (project) connector's private ZeePath is [dataset, table]
+#     (BigQueryProjectConnector.refToPath). The project is implicit and comes from connection.project_id.
+#     The YAML's [project, dataset, table] matches only the BigQueryOrganization ZeePath [project,
+#     dataset, table]. A port of the project connector has to inject connection.project_id as `project`.
+# - [google-cloud-connector-plugin] bigquery.yml has no connectorIds. The private ids are 'BigQuery' and 'BigQueryOrganization', so the
+#     public ids would be BigQuery-preview and BigQueryOrganization-preview. This may be intended, since
+#     bigquery.yml is shared like snowflake.yml and oracle.yml, but it is not declared.
+# - [google-cloud-connector-plugin] bigquery.yml has no ODCS header: it was never reviewed. ODCS v3.2.0 server type bigquery requires
+#     project and dataset as server fields. Here they are item identification keys, not datasource keys.
+#     This was not annotated because datasources/ must not be edited.
+# - [google-cloud-v2-connector-plugin] bigquery (datasources/bigquery.yml, report only, not edited): no connectorIds section, but the YAML
+#     rules ask for one on a connector-specific datasource. The connector id in code is bigquery-v2
+#     (GoogleBigQueryConnector.CONNECTOR_ID).

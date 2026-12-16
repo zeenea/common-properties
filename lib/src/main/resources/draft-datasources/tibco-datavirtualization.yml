@@ -1,0 +1,33 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for tibco-datavirtualization; no review possible
+# (the closest types are "custom" and "denodo", another data virtualization engine; not mapped here)
+#
+# TIBCO Data Virtualization (TDV), private connector id "tibco-datavirtualization"
+# (tibco-connector-plugin, DataVirtualizationConnectorFactory).
+connectorIds:
+  - tibco-datavirtualization-preview
+
+datasource:
+  keys:
+    - type
+    # host of config "connection.url" (DataVirtualizationConfiguration.URL), a JDBC URL
+    # such as jdbc:compositesw:dbapi@<host>:<port>?domain=composite&dataSource=<ds>
+    # Proposed reduction rule: host = the part between "@" and ":" after the "jdbc:compositesw:dbapi" prefix
+    - host
+    # port of config "connection.url" (same JDBC URL), the part between ":" and "?" after the host
+    # domain and dataSource query parameters are dropped (session settings, not the server location)
+    - port
+  values:
+    type: tibco-datavirtualization
+
+datasets:
+  # ZeePath built by DatasetRef.toZeePath(): segments of the TDV resource PARENT_PATH
+  # (e.g. /services/databases/<db>/<schema> or /shared/<folder>...), then TABLE_NAME.
+  # The depth varies with the TDV resource tree, hence the list key.
+  - name: Table
+    identification:
+      keys:
+        - path*
+        - table
+    fields:
+      - field_key

@@ -1,0 +1,26 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for cassandra; no review possible
+# (the closest option is server type "custom", whose ServerSource/CustomServer lists generic optional
+#  fields incl. host, port, database, schema; none of them is specific to Cassandra)
+connectorIds:
+  - cassandra-preview
+datasource:
+  keys:
+    - type
+    # host and port come from connection.contact_points ("Node Address"), a comma-separated list of
+    # host[:port] entries. Reduction rule (to review): take the FIRST contact point, trimmed;
+    # host = the part before ':', port = the part after ':' or 9042 (the connector's default) when absent.
+    # connection.datacenter is not used: it is optional and does not locate the cluster by itself.
+    - host  # connection.contact_points, first entry, host part
+    - port  # connection.contact_points, first entry, port part (default 9042)
+  values:
+    type: cassandra
+datasets:
+  # ZeePath built by DatasetRef.toZeePath(): [keyspace, name]; covers tables and materialized views
+  - name: Table
+    identification:
+      keys:
+        - schema  # Cassandra keyspace (ZeePath segment 1)
+        - table   # table or materialized view name (ZeePath segment 2)
+    fields:
+      - field_key  # private field key: column name (single segment)

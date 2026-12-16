@@ -1,0 +1,58 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for sap-analytics-cloud; no review possible
+# (closest generic types are api, with location = the API url, and custom; none is SAP Analytics Cloud specific)
+# ODCS: no visualization or data process concept in v3.2.0 (data contracts describe datasets and their
+# servers only), so the visualizations and dataProcesses below have no ODCS counterpart
+
+# SAP Analytics Cloud, private connector id sap-sac (sap-connector-plugin, package zeenea.connector.sap.sac).
+connectorIds:
+  - sap-sac-preview
+
+datasource:
+  keys:
+    - type
+    # host and port both come from connection.url (RestClientConfiguration.API_ENDPOINT), a full URL
+    # such as https://<tenant>.<region>.hcs.cloud.sap. Reduction rule (to be validated): host of the
+    # URL, lower-cased; port of the URL, or the scheme default (443 for https, 80 for http) when absent.
+    # Path, query and credentials of the URL are dropped. connection.oauth.endpoint is not used.
+    - host  # from connection.url
+    - port  # from connection.url
+  values:
+    type: sap-analytics-cloud
+
+visualizations:
+  # ZeePath [story, <storyId>] (ItemRef.of(ItemType.STORY, id)), the item returned by the inventory.
+  - name: Story
+    identification:
+      keys:
+        - type
+        - story_id
+      values:
+        type: story
+    fields:
+      - field_key
+
+datasets:
+  # ZeePath [model, <modelId>] (ItemRef.of(ItemType.MODEL, id)), embedded in a story.
+  # The private connector extracts no field for a model today.
+  - name: Model
+    identification:
+      keys:
+        - type
+        - model_id
+      values:
+        type: model
+    fields:
+      - field_key
+
+dataProcesses:
+  # ZeePath [transformation, <modelId>] (ItemRef.of(ItemType.PROCESS, id)): the import of a model
+  # from an SAP BW query. Its input [SapBwQuery, <queryId>] is an item of another connector, not
+  # declared here.
+  - name: Model Import
+    identification:
+      keys:
+        - type
+        - model_id
+      values:
+        type: transformation

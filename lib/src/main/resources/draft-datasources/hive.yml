@@ -1,16 +1,27 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# (server type hive: host (required), port (defaults to 10000), database (required))
+connectorIds:
+  - Hive-preview  # private ConnectorId("Hive") (hadoop-connector-plugin, HiveConnectorFactory)
 datasource:
   keys:
     - type
-    - host
-    - port
+    # host and port come from the JDBC URL (connection.url), e.g. jdbc:hive2://host1:10000,host2:10000/default;principal=...
+    # Reduction rule (proposed): host and port of the FIRST host:port of the URL authority; port defaults to 10000
+    # when absent. With ZooKeeper service discovery (serviceDiscoveryMode=zooKeeper) the authority lists the ZooKeeper
+    # quorum, not HiveServer2: the first ZooKeeper host:port is then taken as is.
+    - host  # connection.url (first host of the authority)  # ODCS: matches server field host ("The host to the Hive server. ")
+    - port  # connection.url (port of that host, default 10000)  # ODCS: matches server field port ("The port to the Hive server. Defaults to 10000.")
   values:
     type: hive
 datasets:
   - name: Table
     identification:
+      # private ZeePath is /<database>/<table> (HiveDataset.parse, HiveConnector inventory): two segments.
+      # The previous draft (ZEE-11392) declared catalog, schema, table; Hive has no catalog segment in the ZeePath,
+      # so catalog is removed and the Hive database is named schema (database/schema convention of the other YAMLs).
       keys:
-        - catalog
-        - schema
-        - table
+        - schema  # Hive database  # ODCS: named database in ODCS ("The name of the Hive database."); key names are frozen once registered
+        - table  # ODCS: no server field (a table is a schema object in ODCS, not a server location)
     fields:
+      # SourceField.useNameAsKey: the column name
       - field_key

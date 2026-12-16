@@ -1,0 +1,26 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# Connector: jdbc-connector-plugin, TeradataConnectorFactory (private id "Teradata", ConnectorMode.MonoCatalog)
+connectorIds:
+  - Teradata-preview
+datasource:
+  keys:
+    - type
+    # connection.url (JdbcUrl), e.g. jdbc:teradata://<host>/DBS_PORT=<port>,...
+    # Reduction rule (to validate): the host of the URL authority, lower-cased.
+    - host
+    # Reduction rule (to validate): the DBS_PORT URL parameter; when absent, the Teradata default port 1025.
+    - port
+    # ODCS: suggests adding database (Name of the database.); not proposed here: the Teradata database
+    # is the first ZeePath segment (identification key schema), not a property of the datasource.
+  values:
+    type: teradata
+datasets:
+  - name: Table
+    identification:
+      # Private ZeePath: DatabaseName/TableName (TableRef(None, None, DatabaseName, TableName)).
+      # Teradata has no catalog level: no catalog key, unlike the other RDBMS YAMLs.
+      keys:
+        - schema # ODCS: TeradataServer has database for this level; key names are frozen once registered
+        - table
+    fields:
+      - field_key

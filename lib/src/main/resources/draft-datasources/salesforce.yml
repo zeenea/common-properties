@@ -1,0 +1,30 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for salesforce; no review possible
+# (closest generic types, for the developer only: "api" (location) and "custom" (host, port, account, ...))
+connectorIds:
+  - salesforce-preview
+
+datasource:
+  keys:
+    - type
+    # host of connection.endpoint, the SOAP login URL (e.g. https://acme.my.salesforce.com/services/Soap/u/64.0
+    # gives acme.my.salesforce.com). Reduction rule to confirm: a shared login host (login.salesforce.com,
+    # test.salesforce.com) does not tell two orgs apart; the org id (UserInfo.organizationId) would, but it is
+    # not a configuration entry.
+    - host
+    # port of connection.endpoint is not kept: Salesforce is only reachable over HTTPS on 443
+  values:
+    type: salesforce
+
+datasets:
+  # A Salesforce object (SObject), identified by its API name alone (DescribeSObjectResult.name), as in
+  # SalesforceDatasetMapper.ID_TABLE_KEY. ID_SCHEMA_KEY ("schema") is declared but not used in src/main.
+  - name: SObject
+    identification:
+      keys:
+        - table
+    label:
+      keys:
+        - objectLabel  # SalesforceDatasetMapper.LABEL_KEY, the object label (DescribeGlobalSObjectResult.label)
+    fields:
+      - field  # SalesforceDatasetMapper.ID_FIELD_KEY, the field API name

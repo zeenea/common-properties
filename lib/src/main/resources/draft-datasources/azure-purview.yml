@@ -1,0 +1,37 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for azure-purview; no review possible
+# (Purview is a catalog, not a data server; the closest generic ODCS server type is custom)
+#
+# Microsoft Purview: connector azure-purview of azure-connector-plugin.
+connectorIds:
+  - azure-purview-preview
+datasource:
+  keys:
+    - type
+    # config connection.url (the Purview account API endpoint, e.g. https://<account>.purview.azure.com).
+    # Reduction rule: host of the URL (scheme, port and path dropped).
+    - host
+  values:
+    type: azure-purview
+datasets:
+  # ZeePath: <entity_type>/<name>.<guid> (PurviewItemRef.toZeePath). The second segment joins the asset
+  # name and its Purview GUID with a dot: renaming an asset changes its identity, and PurviewItemRef.of
+  # rejects a name containing a dot.
+  # entity_type is one of the dataset types of PurviewDataType: azure_sql_table, azure_sql_view,
+  # powerbi_dataset, powerbi_table (powerbi_table is also emitted as the embedded dataset of a report).
+  - name: Asset
+    identification:
+      keys:
+        - entity_type
+        - name_and_guid
+    fields:
+      - field_key
+visualizations:
+  # ZeePath: powerbi_report/<name>.<guid> (same PurviewItemRef layout, entity type fixed)
+  - name: Report
+    identification:
+      keys:
+        - entity_type
+        - name_and_guid
+      values:
+        entity_type: powerbi_report

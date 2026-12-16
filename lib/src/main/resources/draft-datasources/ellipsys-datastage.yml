@@ -1,12 +1,32 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for ellipsys-datastage (IBM DataStage metadata read from an Ellipsys DuckDB dump); no review possible
+#
+# Layout copied from the ported connector (ellipsys-connector-plugin/public-sdk):
+# DatastageDataSourceIdentifier / DatastageProcessIdentifier are already generated from this file
+# by connector-commons, so the key names below are registered: do not rename them.
+connectorIds:
+  # public-SDK-native connector (no private-SDK predecessor, hence no "-preview" suffix):
+  # DatastageConnector.CONNECTOR_ID
+  - ellipsys-datastage
 datasource:
   keys:
     - type
+    # Not a config entry: the connector passes the connection name (ConnectionConfiguration#getConnectionName,
+    # DatastageConnection#getDataSources and DataProcessAssembler duckdbId).
+    # Candidate reduction from the config instead (to be decided by the developer): the DuckDB file path
+    # of connection.url, i.e. connection.url minus its "jdbc:duckdb:" prefix. The same rule would then
+    # have to be applied in the connector's DataSource.
     - duckdb
   values:
     type: ellipsys-datastage
+# The connector emits DataProcess items only (DataStage jobs); its sources/targets are generic
+# relational references (JdbcTableIdentifier), declared by their own datasource, not here.
+datasets: []
 dataProcesses:
   - name: process
     identification:
       keys:
+        # dal.oa_dfw.drillsrc ->> '$.iprj' (DataStage project id); fallback: idfw (DataProcessIdentifiers#processId)
         - projectid
+        # dal.oa_dfw.drillsrc ->> '$.ijob' (DataStage job id); fallback: dataflow name (dal.oa_dfw.dfw)
         - jobid

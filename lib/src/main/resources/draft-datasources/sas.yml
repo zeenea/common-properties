@@ -1,0 +1,35 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for sas; no review possible
+# (only the generic "custom" server type could carry it; its fields include host ("Host name or IP address.")
+# and port ("Port to the server."), which match the datasource keys below; informational, nothing to apply)
+
+# sas-database (datasets) and sas-dataintegration (data processes) read the same SAS Metadata Server;
+# the lineage connector references SAS tables with the alias <server>:<port> and the same ZeePath
+# as sas-database, so both share this datasource.
+connectorIds:
+  - sas-database-preview
+  - sas-dataintegration-preview
+datasource:
+  keys:
+    - type
+    - host  # config connection.server ("SAS Server")
+    - port  # config connection.port ("SAS Port", a string in the private config)
+  values:
+    type: sas
+datasets:
+  # SAS PhysicalTable of a SAS Metadata repository.
+  # Private ZeePath: /<repository name>/<table FQID> (ItemRef: repositoryName, sasId)
+  - name: Table
+    identification:
+      keys:
+        - repository  # Repository.getName()
+        - sas_id  # PhysicalTable.getFQID(), the SAS metadata object id
+    label:
+      # inventory label is "<library>/<table name>"
+      keys:
+        - library
+        - table
+    fields:
+      - field_key  # column SASColumnName
+# dataProcesses are left out in this iteration. For reference, the private SAS job ZeePath is
+# /<repository name>/<job id> (SasLineageConnector.toDataProcess): keys repository, sas_id.

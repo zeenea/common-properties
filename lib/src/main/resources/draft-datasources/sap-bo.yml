@@ -1,0 +1,67 @@
+# SAP BusinessObjects (repo sap-v2-connector-plugin, module public-sdk-no-datasources).
+# The connector is already written on the public SDK but returns no DataSource yet
+# (BusinessObjectInventoryConnection.getDataSource() returns Optional.empty()).
+# Item layouts below copy its ItemRef / Dataset.builder().id(...) keys, in the same order.
+#
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for sap-bo; no review possible.
+# ODCS: the Server.type enum has "hana" (SAP HANA, a database, not BusinessObjects); the closest
+# ODCS: generic types are "api" (single field: location, "The url to the API.") and "custom"
+# ODCS: (host, port, endpointUrl, location, ...). Not applied: the developer decides.
+
+connectorIds:
+  - sap-bo-v2 # BusinessObjectConnector.getConnectorId(); already a public-SDK connector id
+
+datasource:
+  keys:
+    - type
+    # Reduction rule (proposed): the config gives a full URL in connection.url
+    # (RestClientConfiguration.API_ENDPOINT); keep only its host and its port
+    # (explicit port, else the scheme default: 443 for https, 80 for http).
+    # Context path and query string are dropped.
+    - host # host of connection.url
+    - port # port of connection.url (explicit or scheme default)
+  values:
+    type: sap-bo
+
+datasets:
+  # ItemRef.universeItem(universe): ids (id, type=universe)
+  - name: Universe
+    identification:
+      keys:
+        - id # universe id (not its cuid; the cuid is stored as property "UUID")
+        - type
+      values:
+        type: universe
+    label:
+      keys:
+        - type
+        - name
+      values:
+        type: universe
+    fields:
+      # Items of a universe outline are identified by "id"; their folders are identified
+      # by "name" instead (fieldsFromUniverse). Two layouts for one dataset: to review.
+      - id
+
+  # ItemRef.dataProviderItem(dataProvider, document): ids (id, type=data_provider, document_id)
+  - name: Data Provider
+    identification:
+      keys:
+        - id # data provider id, unique only within its document
+        - type
+        - document_id # id of the Web Intelligence document holding the data provider
+      values:
+        type: data_provider
+    label:
+      keys:
+        - type
+        - name
+      values:
+        type: data_provider
+    fields:
+      - id # dictionary expression id
+
+# Left out in this iteration (visualizations are not declared yet):
+# - Document (Visualization): identification (id, type=document), label (type, name).
+# ItemType.DATA_PROCESS exists in the code but is never inventoried.

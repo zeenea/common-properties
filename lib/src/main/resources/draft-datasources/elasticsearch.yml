@@ -1,0 +1,35 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for elasticsearch; no review possible
+# ODCS: the only fallback is server type "custom" (CustomServer), whose generic fields include host and port; no mapping is forced here
+connectorIds:
+  - elasticsearch-preview # private connector id: Elasticsearch (ElasticsearchConnectorFactory.connectorId)
+datasource:
+  keys:
+    - type
+    # host and port come from connection.nodes, a space-separated list of "host[:port]" entries
+    # (HttpHostParser). Reduction rule (proposed): host and port of the FIRST node of the list,
+    # port defaulting to 9200 when absent (same default as HttpHostParser).
+    - host # connection.nodes: host of the first node
+    - port # connection.nodes: port of the first node, 9200 when absent
+    # connection.protocol (http/https) is not identifying: same cluster whatever the scheme
+    # connection.username / tls.trust_store.* are credentials/transport, not identifying
+  values:
+    type: elasticsearch
+datasets:
+  # ZeePath /<index> (Elasticsearch >= 6: EsVersion.indexIsDataset)
+  # index may be a virtual name ("*" replacing the matched part) when
+  # inventory.index_partition.pattern departitions indices
+  - name: Index
+    identification:
+      keys:
+        - index
+    fields:
+      - field_key # SourceField.useNameAsKey: dotted field path ("a.b.c") as a single segment
+  # ZeePath /<index>/<type> (Elasticsearch < 6: one dataset per mapping type)
+  - name: Index Mapping Type
+    identification:
+      keys:
+        - index
+        - mapping_type
+    fields:
+      - field_key # SourceField.useNameAsKey: dotted field path ("a.b.c") as a single segment

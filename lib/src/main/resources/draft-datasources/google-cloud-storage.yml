@@ -1,0 +1,33 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for google-cloud-storage; no review possible
+# ODCS: the closest server types are s3 (location: an s3:// URL, endpointUrl, format, encoding,
+# delimiter) and local (path, format); neither covers gs:// buckets. A gs://<bucket>/<path> URL
+# could be expressed as a custom server location; nothing is proposed here.
+# Private connector: GCPCloudstorageConnectorFactory (ConnectorId "GCPCloudStorage", FileSystemKind "gs"),
+# built on connector-filesystem-commons (FileSystemConnector).
+connectorIds:
+  - GCPCloudStorage-preview
+datasource:
+  keys:
+    - type
+    # connection.project_id is not a key: bucket names are globally unique in Google Cloud Storage,
+    # so the bucket (first ZeePath segment) already locates the data; the project only scopes the
+    # bucket listing.
+  values:
+    type: google-cloud-storage
+datasets:
+  # Private ZeePath: [ <bucket>, <folder>..., <name> ] (connector-filesystem-commons FilePath.toZeepath,
+  # bucket = FilePath.container). Variable depth, hence the list key.
+  # - Standard inventory strategy: the last segment carries the format extension (<basename>.<ext>,
+  #   StandardDatasetRef / StandardMarkedDatasetRef).
+  # - Legacy inventory strategy: the raw file or folder path.
+  # An empty path segment is written as U+2215 (division slash) by FilePath.toZeepath.
+  - name: File
+    identification:
+      keys:
+        - bucket
+        - path*
+    fields:
+      # one value: the field key built by the file-format schema extractor (column name, nested
+      # names, or XML qualified name)
+      - field_key

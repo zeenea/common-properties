@@ -11,3 +11,20 @@ dataProcesses:
         - type
         - package
         - name
+
+# ---------------------------------------------------------------------------------------------------
+# MISMATCH REPORT: define-connector-referential run of 2026-12-15 (report only).
+# Nothing above was changed. Each entry compares this file with the named connector code.
+# To be reviewed before any change: keys in datasources/ must never be removed or renamed.
+# ---------------------------------------------------------------------------------------------------
+# - [dbt-connector-plugin] dbt-cloud.yml datasource key `host`: DbtCloudConnection passes DbtCloudClient.getHostname(), which
+#     is the raw config `connection.url` (for example `https://<prefix>.us1.dbt.com`, with scheme). When
+#     `connection.url` is empty it falls back to `https://<account_prefix>.us1.dbt.com` (DbtCloudConnector
+#     lines 33-45). So `host` holds a full URL, not a clean host, and there is no reduction rule in the
+#     YAML or the code.
+# - [dbt-connector-plugin] Neither YAML declares `connectorIds`. The public connector ids in code are `dbt-v2`
+#     (DbtEtlConnector) and `dbt-cloud` (DbtCloudConnector). Neither follows the `<private-id>-preview`
+#     convention.
+# - [dbt-connector-plugin] Neither YAML has a `datasets` section. The connector emits only data processes (dbt models, sources
+#     and seeds as lineage jobs/nodes) and references datasets owned by other technologies (postgresql,
+#     redshift, sqlserver, oracle, snowflake, bigquery).

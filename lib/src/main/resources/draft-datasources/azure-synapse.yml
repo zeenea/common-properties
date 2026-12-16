@@ -1,0 +1,27 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# (server type synapse: host (required), port (required), database (required))
+#
+# Azure Synapse Analytics lake databases: connector azure-synapse-data of azure-connector-plugin.
+connectorIds:
+  - azure-synapse-data-preview
+datasource:
+  keys:
+    - type  # ODCS: named synapse in ODCS; key names are frozen once registered
+    # No location key: the connector lists every subscription and workspace the service principal can see
+    # (config subscription_list and workspace_list are optional filters, connection.oauth.* only authenticate),
+    # so the workspace is part of the item identity, as for msfabric.
+    # ODCS: suggests adding host (The host of the Synapse server.)
+    # ODCS: suggests adding port (The port of the Synapse server.)
+    # (host would be <workspace>.sql.azuresynapse.net: the workspace, first identification key below)
+  values:
+    type: azure-synapse
+datasets:
+  # ZeePath: <workspace>/<database>/<table> (synapse/data/ItemRef.toZeePath)
+  - name: Table
+    identification:
+      keys:
+        - workspace  # ODCS: no server field; maps to the first DNS label of host (<workspace>.sql.azuresynapse.net)
+        - database  # ODCS: matches server field database (The name of the database.)
+        - table  # ODCS: no server field (a table is a schema object in ODCS, not a server location)
+    fields:
+      - field_key

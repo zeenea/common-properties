@@ -1,5 +1,33 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# (server type s3: location (required, "S3 URL, starting with `s3://`"), endpointUrl, format, encoding, delimiter)
+#
+# Private connector AmazonS3 (S3ConnectorFactory, FileSystemKind s3). ZeePath built by
+# connector-filesystem-commons (FilePath.toZeepath, DatasetRef):
+#   [bucket, key segment 1, ..., key segment n]
+# - legacy strategy: the object key (or folder), split on "/";
+# - standard strategy: same, the last segment carrying the dataset format extension
+#   ("<basename>.<ext>" for files, "<folder>.<ext>" for a partitioned folder);
+# - an empty segment (S3 folder placeholder) is written as U+2215 in the ZeePath.
+connectorIds:
+  - AmazonS3-preview
 datasource:
   keys:
-    - bucket
+    - type
+    # connection.url (Custom URL, S3-compatible endpoint). Proposed reduction: host[:port] of the URL;
+    # when unset (AWS S3, where bucket names are globally unique), the constant s3.amazonaws.com.
+    # The region (connection.aws.region) is not a key: a bucket name does not depend on it.
+    - host  # ODCS: named endpointUrl in ODCS (a full URL, for S3-compatible servers); key names are frozen once registered
+    # ODCS: suggests adding location (S3 URL, starting with `s3://`) -- one bucket/prefix per ODCS server; here it is carried by the dataset keys bucket + key
   values:
     type: s3
+datasets:
+  - name: Dataset
+    identification:
+      keys:
+        - bucket  # ODCS: no server field of its own (first part of location s3://<bucket>/<key>)
+        # ZeePath segments 2..n joined with "/" (FilePath.key), U+2215 mapped back to an empty
+        # segment, the format extension of the standard strategy kept as written in the ZeePath.
+        - key  # ODCS: no server field of its own (second part of location s3://<bucket>/<key>)
+    # Field keys of file schemas have several segments (SourceField.Key.keys, nested Avro/Parquet/JSON/XML)
+    fields:
+      - field_key*

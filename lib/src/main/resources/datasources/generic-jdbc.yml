@@ -12,3 +12,47 @@ datasets:
         - table
     fields:
       - field_key
+
+# ---------------------------------------------------------------------------------------------------
+# MISMATCH REPORT: define-connector-referential run of 2026-12-15 (report only).
+# Nothing above was changed. Each entry compares this file with the named connector code.
+# To be reviewed before any change: keys in datasources/ must never be removed or renamed.
+# ---------------------------------------------------------------------------------------------------
+# - [jdbc-connector-plugin] Identification keys vs private ZeePath (all existing datasources/ YAMLs: db2, generic-jdbc,
+#     informix, ingres, mariadb, mysql, oracle, postgresql, redshift, zen): the YAMLs declare [catalog,
+#     schema, table]. These connectors run in ConnectorMode.MonoCatalog (the default in JdbcConnector),
+#     and JdbcConnector.zeepath builds only schema/table, so the private ZeePath has 2 segments. The
+#     catalog has to come from the connection (the database in the JDBC URL), so the public port must set
+#     it. db2 is MultiCatalog only for the QSQ flavor (Db2ConnectorConfig: ConnectorMode.from(flavor ==
+#     QsqDb2Flavor)).
+# - [jdbc-connector-plugin] generic-jdbc.yml: datasource.values.type is missing (no values section), and the file does not end
+#     with a newline. GENERIC_JDBC is absent from DataSourceType.approved.java.
+# - [jdbc-connector-plugin] None of the 12 existing datasources/ YAMLs declares connectorIds (expected per the skill: Oracle-
+#     preview, DB2-preview, Mysql-preview, mariadb-preview, PgSql-preview, AWSRedshift-preview, SqlServer-
+#     preview, Snowflake-preview, generic-jdbc-preview, actian-zen-preview, actian-ingres-preview, actian-
+#     informix-preview). The repo convention leaves connectorIds out for generic engines.
+# - [jdbc-connector-plugin] Datasource host/port vs config: every existing JDBC YAML (except snowflake) declares host+port, but
+#     the connectors only take connection.url (JdbcUrl). No reduction rule (URL -> host, port, default
+#     port) is written in any of these YAMLs.
+# - [jdbc-connector-plugin] Data processes not declared: the common JdbcCrawler emits view lineage processes with path
+#     'view'/<tableRef segments> (for connectors with viewLineageEnabledConf), and db2 (SqlDb2Crawler)
+#     emits 'stored_proc'/schema/routine. Only snowflake.yml and sqlserver.yml declare dataProcesses. Out
+#     of scope for this iteration; listed for information only.
+# - [jdbc-v2-connector-plugin] Datasource type: generic-jdbc.yml has no fixed values.type. This matches ZEE-11955 (commit adc4717
+#     removed `type: jdbc`). The code sets `type` to the raw JDBC URL subprotocol (GenericUrlParser), or
+#     to the fixed values `sqlserver` and `bigquery`. Raw subprotocols do not always match the dedicated
+#     datasource type names in common-properties: `informix-sqli` and `informix-direct` vs `informix`,
+#     `pervasive` vs `zen`, `as400` vs `db2`. The subprotocol is not lowercased either. Lineage with the
+#     dedicated connectors' datasources can break for these values.
+# - [jdbc-v2-connector-plugin] Datasource keys: the YAML declares [type, host, port]. For `jdbc:bigquery:` URLs, BigQueryUrlParser
+#     emits only [type] with no host or port. For SQL Server, SqlServerUrlParser leaves out host and/or
+#     port when they are missing from the URL, because serverName and portNumber are optional in its
+#     regex. The generic parser always emits host and port, because its regex requires them.
+# - [jdbc-v2-connector-plugin] Dataset identification keys: the YAML declares [catalog, schema, table]. ItemRef.toItemIdentifier()
+#     uses JdbcTableIdentifier.partial(...), which drops a catalog or schema that is null or empty (MySQL
+#     has no schema, for example). The emitted identifiers can therefore be [catalog, table], [schema,
+#     table] or [table]. That is not the declared 3-key layout, and JdbcTableIdentifier.validate() rejects
+#     it.
+# - [jdbc-v2-connector-plugin] connectorIds: generic-jdbc.yml has no connectorIds section. The skill expects `connectorIds:
+#     [jdbc-v2-preview]` for a connector-specific datasource. The file is under datasources/, so I did not
+#     edit it.

@@ -1,0 +1,61 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for looker; no review possible
+
+# Datasource and item identity layout of the Looker connector (looker-connector-plugin, private id "looker").
+# Derived from the private-sdk code (no public-sdk module yet): ZeePaths built by ItemRef.toZeePath()
+# and LookerConnector, connection config from LookerConfiguration / LookerConnectorFactory.
+
+connectorIds:
+  - looker-preview
+
+datasource:
+  keys:
+    - type
+    # host of the Looker instance the API is called on. Reduction rule (to review):
+    #   - connection.url set: the host of that URL (lower case, no scheme, no port, no path);
+    #   - otherwise: "<connection.tenant>.cloud.looker.com" (LookerConnectorFactory.LOOKER_HOST_SUFFIX).
+    - host
+    # connection.port is not a key: it is the API port (Looker exposes its API on a different port
+    # than the web UI, e.g. 19999 on older instances), it can change for the same instance and the
+    # host alone identifies the instance.
+  values:
+    type: looker
+
+visualizations:
+  # A dashboard. ZeePath /<dashboard id> (ItemRef DASHBOARD: the "dataviz" type segment is not written,
+  # ItemRef.parse also accepts /dataviz/<id>).
+  - name: Dashboard
+    identification:
+      keys:
+        - dashboard_id
+    label:
+      # Folder path (ancestors then parent folder) then the dashboard title, as in the inventory label.
+      keys:
+        - path*
+        - name
+
+datasets:
+  # An explore used by a dashboard. ZeePath /dataset/<explore id> (ItemRef DATASET); the Looker
+  # explore id is "<model>::<explore>".
+  - name: Explore
+    identification:
+      keys:
+        - type
+        - explore_id
+      values:
+        type: dataset
+    fields:
+      # Field key = the Looker field name (dimension or measure), one segment.
+      - field_key
+
+dataProcesses:
+  # The import of an explore from its connection, built only when lineage is on.
+  # ZeePath /transformation/<model name>/<explore name>.
+  - name: Explore Import
+    identification:
+      keys:
+        - type
+        - model
+        - explore
+      values:
+        type: transformation

@@ -11,3 +11,14 @@ dataProcesses:
     identification:
       keys:
         - job_name
+
+# ---------------------------------------------------------------------------------------------------
+# MISMATCH REPORT: define-connector-referential run of 2026-12-15 (report only).
+# Nothing above was changed. Each entry compares this file with the named connector code.
+# To be reviewed before any change: keys in datasources/ must never be removed or renamed.
+# ---------------------------------------------------------------------------------------------------
+# - [aws-connector-plugin] datasources/aws-glue-etl.yml (report only): the datasource keys are [type, region, account], but the
+#     Glue ETL connection (GlueEtlConnectorFactory) has no account entry, only connection.aws.region. The
+#     private JobItemRef ZeePath is [region, name] and maps to datasource.region plus dataProcess
+#     job_name, so account has no source in the private connector. connectorIds are missing (private id
+#     aws-glue-etl).

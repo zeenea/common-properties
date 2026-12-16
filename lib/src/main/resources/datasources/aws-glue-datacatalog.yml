@@ -15,3 +15,22 @@ datasets:
         - table
     fields:
       - field_key
+
+# ---------------------------------------------------------------------------------------------------
+# MISMATCH REPORT: define-connector-referential run of 2026-12-15 (report only).
+# Nothing above was changed. Each entry compares this file with the named connector code.
+# To be reviewed before any change: keys in datasources/ must never be removed or renamed.
+# ---------------------------------------------------------------------------------------------------
+# - [aws-connector-plugin] datasources/aws-glue-datacatalog.yml (report only): it has no connectorIds. The public port on
+#     origin/main uses connector id `aws-glue-data-catalog`; the private id is `aws.glue`.
+# - [aws-connector-plugin] datasources/aws-glue-datacatalog.yml (report only): the private ZeePath is [account?, region,
+#     database, name], where account is present only for multi-account connections. The YAML/public port
+#     maps it to datasource [region, account] and dataset [catalog = account id, schema = database,
+#     table]. So the account appears in both the datasource and the dataset `catalog` key. Single-account
+#     private ZeePaths have no account segment, while the public port always fills catalog with the
+#     resolved account. This matters for lineage continuity, not for the YAML itself. The port matches the
+#     YAML key for key (AwsGlueDatacatalogDataSourceIdentifier.of(region, account),
+#     AwsGlueDatacatalogDatasetIdentifier.of(account, database, table)).
+# - [aws-connector-plugin] datasources/aws-glue-datacatalog.yml (report only): ODCS v3.2.0 glue server has account (required)
+#     and database (required). The datasource key `account` matches. The ODCS `database` corresponds to
+#     the dataset key `schema`. No region field in ODCS glue.

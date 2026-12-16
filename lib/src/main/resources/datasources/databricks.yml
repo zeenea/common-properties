@@ -42,3 +42,28 @@ visualizations:
     label:
       keys:
         - dashboard_name
+
+# ---------------------------------------------------------------------------------------------------
+# MISMATCH REPORT: define-connector-referential run of 2026-12-15 (report only).
+# Nothing above was changed. Each entry compares this file with the named connector code.
+# To be reviewed before any change: keys in datasources/ must never be removed or renamed.
+# ---------------------------------------------------------------------------------------------------
+# - [databricks-connector-plugin] connectorIds is missing from databricks.yml. The public connector id in the code is "databricks-v2"
+#     (DatabricksRestConfiguration.CONNECTORID_DATABRICKS_V2). That breaks the fixed `<private-
+#     id>-preview` convention and the rule against v1/v2 in names.
+# - [databricks-connector-plugin] datasource key `host` has no comment naming its config entry or its reduction rule. The code builds
+#     it from the connection base URL: DatabricksRestConnection does
+#     baseUrl.replaceFirst("^https?://","").replaceFirst(":\\d+$",""). A URL with a trailing slash or a
+#     path keeps the path, and keeps the port too, because the port is only stripped when it ends the
+#     string.
+# - [databricks-connector-plugin] The private ZeePaths for data processes have no matching item in the YAML. Private REST builds
+#     [catalog, schema, table, <jobId>] and [catalog, schema, table, "transformation"] (jobless upstream)
+#     and ["view", catalog, schema, table] (CREATEVIEW). Private JDBC builds ["transformation", catalog,
+#     schema, table]. The YAML and the public port only have Job(job_id). In the public port, views become
+#     sourceQueries and jobless lineage becomes sourceDatasets. Process identities therefore change
+#     between private and public, which affects lineage continuity.
+# - [databricks-connector-plugin] fields declares a list-valued `field_key*`, but the public code always passes a single segment
+#     (DatabricksTableIdentifier.fieldRelativeIdentifier(List.of(name))). The private Table identity
+#     [catalog, schema, table] (ItemRef, also used by the Hive metastore connector) does match Table keys
+#     catalog/schema/table, and the public port's datasource, table, job and dashboard keys match the
+#     YAML, because it uses the referential classes generated from it.

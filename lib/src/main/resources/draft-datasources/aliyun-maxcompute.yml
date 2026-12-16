@@ -1,0 +1,31 @@
+# ODCS 3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS 3.2.0: no server type for aliyun-maxcompute; no review possible
+# ODCS: only the generic `custom` server type could carry it; its fields include region and project
+#       (see $defs/ServerSource/CustomServer), which match the keys below without forcing a mapping.
+#
+# Draft derived from the private connector (aliyun-connector-plugin, no public-sdk module yet).
+# Private connector id: aliyun-dataworks-maxcompute. Metadata is read through the DataWorks API (MaxCompute tables).
+connectorIds:
+  - aliyun-dataworks-maxcompute-preview
+datasource:
+  keys:
+    - type
+    # from connection.region_id (MaxComputeConfiguration.REGION_ID), e.g. cn-shanghai
+    - region
+    # connection.access_key_id / access_key_secret are credentials, not a location: not keys.
+    # No Alibaba Cloud account id is in the connection config, so two accounts in the same region
+    # share this datasource identity (same limitation as before: the private ZeePath is the table GUID only).
+  values:
+    type: aliyun-maxcompute
+datasets:
+  - name: Dataset
+    identification:
+      keys:
+        # private ZeePath [tableGuid] (ItemRef.tableGuid, DataWorks GetMetaTableBasicInfo TableGuid,
+        # e.g. odps.<project>.<table>); the label shown is <projectName>/<tableName>
+        - table_guid
+    fields:
+      # private field key = DataWorks column GUID (single segment)
+      - field_key
+# Not declared in this iteration: the data process ZeePath ["import", tableGuid] built in
+# MaxComputeConnector.buildLineage (dataProcesses are left out of the schema for now).

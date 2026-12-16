@@ -1,0 +1,35 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS: matching server type is `api` ($defs/ServerSource/ApiServer); its only field is `location` (uri, required: "The url to the API.")
+connectorIds:
+  - openapi-preview
+
+datasource:
+  keys:
+    - type
+    # host: from connection.url (RestClientConfiguration.API_ENDPOINT).
+    # Reduction rule (to confirm): host of the URL, lower-cased; empty when connection.url
+    # is a file URI or has no scheme (FileSystemClient mode).
+    - host # ODCS: not in server type api; proposed removal (ODCS identifies the server by `location` only)
+    # port: from connection.url. Reduction rule (to confirm): explicit port of the URL, else
+    # the scheme default (80 for http, 443 for https); empty in FileSystemClient mode.
+    - port # ODCS: not in server type api; proposed removal (ODCS identifies the server by `location` only)
+    # path: where the specification is read from.
+    # REST mode: connection.swagger.endpoint (OpenApiConfiguration.SWAGGER_API_ENDPOINT), as configured.
+    # FileSystemClient mode (connection.url is a file URI or has no scheme): the path of connection.url.
+    # Needed because several specifications can be served by the same host and port, and
+    # component names are only unique inside one specification.
+    - path # ODCS: not in server type api; proposed removal (ODCS identifies the server by `location` only)
+    # ODCS: suggests adding location (The url to the API.); it would be connection.url joined with
+    # connection.swagger.endpoint, replacing host + port + path; key names are frozen once registered
+  values:
+    type: openapi
+
+datasets:
+  # One item per entry of components.schemas in the specification.
+  # Private ZeePath: [<component schema name>] (ItemRef.name, ItemRef.toZeePath()).
+  - name: Component
+    identification:
+      keys:
+        - component # ODCS: no catalog/schema/database-like field in server type api; no mapping
+    fields:
+      - field_key # single segment: the (dotted) field name, SourceField.key(field.getName())

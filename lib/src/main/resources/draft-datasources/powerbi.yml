@@ -1,0 +1,77 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# ODCS v3.2.0: no server type for powerbi; no review possible
+# (the Server.type enum has no Power BI / Microsoft Fabric entry; only the generic "custom" type exists)
+# ODCS: no visualization or report concept in v3.2.0 (data contracts describe datasets and their servers only)
+#
+# Draft written from msfabric-connector-plugin public-sdk (PowerBiConnector, connector id powerbi-v2).
+# The connector currently builds its identifiers with the generated MsFabric* referential classes
+# (MsFabricSemanticModelIdentifier, MsFabricReportIdentifier), so the keys below copy datasources/msfabric.yml
+# key for key, with datasource type powerbi (PowerBiConnection.POWERBI).
+connectorIds:
+  - powerbi-v2
+
+datasource:
+  keys:
+    - type
+    # no other key: the connection config (connection.tenant, credentials, filters) is not used in the
+    # DataSourceIdentifier (PowerBiConnection.getDataSources: type only), same as msfabric
+  values:
+    type: powerbi
+
+visualizations:
+  - name: Report
+    identification:
+      keys:
+        - workspace_id
+        - type
+        - id
+      values:
+        type: report
+    # label when inventory_on_reports_only is false (MsFabricReportIdentifier.reportLabel);
+    # when inventory_on_reports_only is true, ItemRef builds [workspace_name, name] without type (not declarable here)
+    label:
+      keys:
+        - workspace_name
+        - type
+        - name
+      values:
+        type: report
+
+datasets:
+  # one item per table of a semantic model (ItemType.DATASET)
+  - name: Semantic Model
+    identification:
+      keys:
+        - workspace_id
+        - type
+        - id
+        - dataset_name
+      values:
+        type: dataset
+    label:
+      keys:
+        - workspace_name
+        - type
+        - semantic_model_name
+        - name
+      values:
+        type: datasets
+    fields:
+      - field_key
+
+# Not declared: Warehouse and Lakehouse. PowerBiConnection emits lineage references to them
+# (buildItemReference -> ItemRef.toItemIdentifier for lakehouse/warehouse) but never inventories nor extracts them;
+# their layout is the one of datasources/msfabric.yml.
+
+# REVIEW (from powerbi-connector-plugin, private connector id "powerbi"), to decide in step 4:
+# the layout above follows the msfabric public-sdk port (powerbi-v2); the private powerbi connector
+# proposed instead:
+# - connectorIds: add powerbi-preview (convention <private-id>-preview) next to powerbi-v2.
+# - datasource: a "tenant" key from connection.tenant (PowerBiConfiguration.POWER_BI_TENANT), else the
+#   <tenant> segment of the OAuth endpoint; or keep type only, as msfabric.yml and the port do.
+# - private ZeePaths (ItemRef.toZeePath): report [<workspaceId>.report.<reportId>],
+#   dataset [<workspaceId>.dataset.<datasetId>, <tableName>]: the dot-joined first segment splits into
+#   workspace_id, type, id, matching the keys above.
+# - Report label: [workspace_name, report_name] (private SourcePath <workspaceName>/<reportName>)
+#   instead of [workspace_name, type, name].
+# - dataset item name: "Table" instead of "Semantic Model".

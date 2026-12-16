@@ -1,0 +1,24 @@
+# ODCS v3.2.0 reviewed on 2026-12-15: https://github.com/bitol-io/open-data-contract-standard/blob/v3.2.0/schema/odcs-json-schema-v3.2.0.json
+# (server type impala: host (required), port (defaults to 21050), database (required))
+connectorIds:
+  - impala-preview  # private ConnectorId("impala") (hadoop-connector-plugin, ImpalaConnectorFactory)
+datasource:
+  keys:
+    - type
+    # host and port come from the JDBC URL (connection.url), e.g. jdbc:impala://host:21050/default;AuthMech=1;...
+    # Reduction rule (proposed): host and port of the URL authority; port defaults to 21050 when absent.
+    # connection.kerberos.host is the Kerberos service host used for authentication only: not used here.
+    - host  # connection.url (host of the authority)  # ODCS: matches server field host ("The host to the Impala server.")
+    - port  # connection.url (port, default 21050)  # ODCS: matches server field port ("The port to the Impala server. Defaults to 21050.")
+  values:
+    type: impala
+datasets:
+  - name: Table
+    identification:
+      # private ZeePath is /<databaseName>/<tableName> (impala ItemRef.toZeePath): two segments
+      keys:
+        - schema  # ItemRef.databaseName  # ODCS: named database in ODCS ("The name of the Impala database."); key names are frozen once registered
+        - table  # ItemRef.tableName  # ODCS: no server field (a table is a schema object in ODCS, not a server location)
+    fields:
+      # ConnectorBuilders.sourceField(field.getFieldName()): the column name
+      - field_key
