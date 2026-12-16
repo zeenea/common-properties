@@ -9,3 +9,22 @@ dataProcesses:
       keys:
         - path* # /!\ can occur several times if the path has been split /!\
         - file_name
+
+# ---------------------------------------------------------------------------------------------------
+# MISMATCH REPORT: define-connector-referential run of 2026-12-15 (report only).
+# Nothing above was changed. Each entry compares this file with the named connector code.
+# To be reviewed before any change: keys in datasources/ must never be removed or renamed.
+# ---------------------------------------------------------------------------------------------------
+# - [matillion-connector-plugin] matillion-dpc.yml: there is no `connectorIds` section. The code uses the public connector ID
+#     `matillion-dpc` (MatillionDpcConnector.getConnectorId).
+# - [matillion-connector-plugin] matillion-dpc.yml datasource [type] only matches MatillionDpcDataSourceIdentifier.of() with no
+#     arguments. Every matillion-dpc connection therefore shares one datasource identity, whatever its git
+#     repo or folder.
+# - [matillion-connector-plugin] matillion-dpc.yml dataProcess `dpcJob` keys [path*, file_name] match
+#     MatillionDpcDpcjobIdentifier.of(folderIds, fileName). folderIds are the path segments relative to
+#     the root, without the file name. file_name has the transformation suffix removed. No key mismatch,
+#     but there is a TODO in the code ('Either shall be changed to a single joined path or shall be
+#     evolved in Generator').
+# - [matillion-connector-plugin] Neither YAML has a `datasets` section. The connector produces only DataProcess items (no Dataset
+#     ZeePaths). Its lineage references point to other technologies' referentials: snowflake, redshift and
+#     generic-jdbc tables, through MatillionExternalReference.

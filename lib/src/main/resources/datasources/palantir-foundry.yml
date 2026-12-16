@@ -20,3 +20,27 @@ datasets:
         # tech could be raw/dataset, raw/pipeline
         - prefix*
         - name
+
+# ---------------------------------------------------------------------------------------------------
+# MISMATCH REPORT: define-connector-referential run of 2026-12-15 (report only).
+# Nothing above was changed. Each entry compares this file with the named connector code.
+# To be reviewed before any change: keys in datasources/ must never be removed or renamed.
+# ---------------------------------------------------------------------------------------------------
+# - [palantir-connector-plugin] No connectorIds section in datasources/palantir-foundry.yml. The connector is specific to this
+#     datasource, and the public-sdk FoundryConnector.getConnectorId() returns "palantir-foundry". That id
+#     breaks the skill's '<private-id>-preview' convention.
+# - [palantir-connector-plugin] The datasource key 'host' has no comment naming the config entry it comes from or its reduction
+#     rule. Code (FoundryInventoryConnection.extractHost): host = URI.create(connection.url).getHost(). If
+#     the host is empty or the URI cannot be parsed, it falls back to the full connection URL, so 'host'
+#     can silently hold a whole URL. The port is dropped.
+# - [palantir-connector-plugin] The code does not use the generated referential everywhere. In FoundryInventoryConnection:457 the
+#     Dataset id is built by hand as IdentificationProperty.of("rid", rid) instead of
+#     PalantirFoundryDatasetIdentifier.of(rid). In FoundryDataSampler:80 the field ids are built by hand
+#     with "field_key". The key names match the YAML today, but these spots bypass the YAML.
+# - [palantir-connector-plugin] primaryKeyIdentifiers (FoundryInventoryConnection:466) use the key 'name'. The fields are identified
+#     with field_key (YAML fields: [field_key]; fields use
+#     PalantirFoundryDatasetIdentifier.fieldRelativeIdentifier). Primary keys therefore do not match the
+#     field identifiers declared in the YAML.
+# - [palantir-connector-plugin] Label: the YAML declares prefix* (a list) + name. The code always passes at most one prefix
+#     (List.of(prefix)), and the private SDK label is 'prefix/name'. These are consistent, but the list
+#     form is unused today.

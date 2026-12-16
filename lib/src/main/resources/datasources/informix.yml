@@ -14,3 +14,27 @@ datasets:
         - table
     fields:
       - field_key
+
+# ---------------------------------------------------------------------------------------------------
+# MISMATCH REPORT: define-connector-referential run of 2026-12-15 (report only).
+# Nothing above was changed. Each entry compares this file with the named connector code.
+# To be reviewed before any change: keys in datasources/ must never be removed or renamed.
+# ---------------------------------------------------------------------------------------------------
+# - [jdbc-connector-plugin] Identification keys vs private ZeePath (all existing datasources/ YAMLs: db2, generic-jdbc,
+#     informix, ingres, mariadb, mysql, oracle, postgresql, redshift, zen): the YAMLs declare [catalog,
+#     schema, table]. These connectors run in ConnectorMode.MonoCatalog (the default in JdbcConnector),
+#     and JdbcConnector.zeepath builds only schema/table, so the private ZeePath has 2 segments. The
+#     catalog has to come from the connection (the database in the JDBC URL), so the public port must set
+#     it. db2 is MultiCatalog only for the QSQ flavor (Db2ConnectorConfig: ConnectorMode.from(flavor ==
+#     QsqDb2Flavor)).
+# - [jdbc-connector-plugin] None of the 12 existing datasources/ YAMLs declares connectorIds (expected per the skill: Oracle-
+#     preview, DB2-preview, Mysql-preview, mariadb-preview, PgSql-preview, AWSRedshift-preview, SqlServer-
+#     preview, Snowflake-preview, generic-jdbc-preview, actian-zen-preview, actian-ingres-preview, actian-
+#     informix-preview). The repo convention leaves connectorIds out for generic engines.
+# - [jdbc-connector-plugin] Datasource host/port vs config: every existing JDBC YAML (except snowflake) declares host+port, but
+#     the connectors only take connection.url (JdbcUrl). No reduction rule (URL -> host, port, default
+#     port) is written in any of these YAMLs.
+# - [jdbc-connector-plugin] Data processes not declared: the common JdbcCrawler emits view lineage processes with path
+#     'view'/<tableRef segments> (for connectors with viewLineageEnabledConf), and db2 (SqlDb2Crawler)
+#     emits 'stored_proc'/schema/routine. Only snowflake.yml and sqlserver.yml declare dataProcesses. Out
+#     of scope for this iteration; listed for information only.

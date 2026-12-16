@@ -9,3 +9,20 @@ dataProcesses:
       keys:
         - project
         - unique_id
+
+# ---------------------------------------------------------------------------------------------------
+# MISMATCH REPORT: define-connector-referential run of 2026-12-15 (report only).
+# Nothing above was changed. Each entry compares this file with the named connector code.
+# To be reviewed before any change: keys in datasources/ must never be removed or renamed.
+# ---------------------------------------------------------------------------------------------------
+# - [dbt-connector-plugin] dbt-etl.yml dataProcess `job` keys [project, unique_id] match the public port
+#     (DbtEtlJobIdentifier.of(dbtProject.getName(), uniqueId)). The private SDK identified the same item
+#     by nativePath(<project filesystem path>/<unique_id>) (ItemHandle.getNativePath), so `project`
+#     changed meaning from a filesystem path to the dbt project name. There is no YAML/port mismatch, but
+#     private and public identities differ (lineage continuity).
+# - [dbt-connector-plugin] Neither YAML declares `connectorIds`. The public connector ids in code are `dbt-v2`
+#     (DbtEtlConnector) and `dbt-cloud` (DbtCloudConnector). Neither follows the `<private-id>-preview`
+#     convention.
+# - [dbt-connector-plugin] Neither YAML has a `datasets` section. The connector emits only data processes (dbt models, sources
+#     and seeds as lineage jobs/nodes) and references datasets owned by other technologies (postgresql,
+#     redshift, sqlserver, oracle, snowflake, bigquery).

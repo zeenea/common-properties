@@ -81,3 +81,21 @@ datasets:
         type: lakehouse
     fields:
       - field_key
+
+# ---------------------------------------------------------------------------------------------------
+# MISMATCH REPORT: define-connector-referential run of 2026-12-15 (report only).
+# Nothing above was changed. Each entry compares this file with the named connector code.
+# To be reviewed before any change: keys in datasources/ must never be removed or renamed.
+# ---------------------------------------------------------------------------------------------------
+# - [msfabric-connector-plugin] msfabric (datasources/msfabric.yml, report only, not edited): when inventory_on_reports_only is
+#     true, ItemRef.toLabelIdentifier builds a Report label of [workspace_name, name] with no type. The
+#     YAML declares only [workspace_name, type=report, name].
+# - [msfabric-connector-plugin] msfabric: the YAML has no connectorIds section. The public connector id in code is 'ms-fabric'
+#     (FabricConnector.FABRIC_CONNECTOR_ID).
+# - [msfabric-connector-plugin] msfabric: the label 'type' value for Semantic Model is 'datasets' but its identification 'type' is
+#     'dataset'. Label key names are also inconsistent across items (semantic_model_name vs warehouse vs
+#     lakehouse). The code matches the YAML because it uses the generated classes, so this is a naming
+#     oddity, not drift.
+# - [msfabric-connector-plugin] msfabric: the Field id inside a dataset is [field_key] only. Lineage source-field references
+#     (ItemRef.toItemIdentifier(Column, tableId), buildFieldRef) use the full table identification plus
+#     field_key. This matches the generated FIELD_KEY usage, so it is an observation only.

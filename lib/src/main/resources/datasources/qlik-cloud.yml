@@ -74,3 +74,24 @@ datasets:
         - file_name
       values:
         type: qvd
+
+# ---------------------------------------------------------------------------------------------------
+# MISMATCH REPORT: define-connector-referential run of 2026-12-15 (report only).
+# Nothing above was changed. Each entry compares this file with the named connector code.
+# To be reviewed before any change: keys in datasources/ must never be removed or renamed.
+# ---------------------------------------------------------------------------------------------------
+# - [qlik-connector-plugin] qlik-cloud.yml and qlik-sense.yml (both under datasources/) have no connectorIds section. The
+#     skill's rules call for one on a connector-specific datasource. The public connector ids in code are
+#     'qlik-cloud-v2' (public-sdk cloud/CloudConnector.CONNECTOR_ID) and 'qlik-sense' (public-sdk
+#     sense/SenseConnector.CONNECTOR_ID). Neither follows the '<private-id>-preview' convention, and
+#     'qlik-cloud-v2' breaks the 'no v1/v2 in names' rule.
+# - [qlik-connector-plugin] The datasource key 'host' in both YAMLs has no comment naming its config entry or its reduction
+#     rule. In code, qlik-cloud takes URI.create(<api endpoint>).getHost() and drops scheme and port
+#     (CloudConnector.dataSourceIdentifier). qlik-sense takes the host of the normalized
+#     RestClientConfiguration.API_ENDPOINT URL and drops the port (SenseConnection:
+#     client.getBaseUri().getHost()). The YAMLs are consistent with this code, but the rule is not written
+#     down.
+# - [qlik-connector-plugin] The private-sdk cloud code also builds a 2-segment native path ['lineage', applicationId] (private
+#     CloudConnector:239), which looks like a data process / lineage item. The YAML has no dataProcesses
+#     entry for it. That section is out of scope in this iteration, so this is reported for information
+#     only.

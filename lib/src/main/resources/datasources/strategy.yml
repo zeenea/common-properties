@@ -59,3 +59,51 @@ datasets:
         type: dataset
     fields:
       - field_key
+
+# ---------------------------------------------------------------------------------------------------
+# MISMATCH REPORT: define-connector-referential run of 2026-12-15 (report only).
+# Nothing above was changed. Each entry compares this file with the named connector code.
+# To be reviewed before any change: keys in datasources/ must never be removed or renamed.
+# ---------------------------------------------------------------------------------------------------
+# - [microstrategy-connector-plugin] Item identity layout: datasources/strategy.yml identifies every item as [project_id, type, id]
+#     (three keys). The private MicroStrategy connector builds a different ZeePath (ItemRef.toZeePath).
+#     Dossier: one segment '<projectId>\<itemId>', with no type segment (ItemType.parse(null) gives
+#     DOSSIER). Dataset: two segments ['dataset', '<projectId>\<itemId>']. The project id and item id
+#     share one segment, separated by a backslash. Neither layout matches the YAML segment for segment.
+# - [microstrategy-connector-plugin] Item kinds: the YAML declares Dossier and Report as visualizations and Dataset as a dataset. The
+#     private connector has no Report item. Reports and cubes are emitted as ItemRef.dataset(projectId,
+#     reportId), so the ZeePath type is 'dataset' (MicroStrategyConnector.java:1096). The deprecated type
+#     'cube' is still accepted when parsing.
+# - [microstrategy-connector-plugin] Type constant: the YAML sets type 'dataset', 'dossier' and 'report'. The private connector writes
+#     only 'dataset' and omits the type for dossiers. 'report' never appears in a private ZeePath.
+# - [microstrategy-connector-plugin] Connector id and datasource type: the private connector id is 'microstrategy'
+#     (MicroStrategyConnectorFactory.CONNECTOR_ID). strategy.yml has type 'strategy' and no connectorIds.
+#     It belongs to the separate public-SDK connector strategy-connector-plugin (getConnectorId() =
+#     'strategy', which already uses the generated StrategyDataSourceIdentifier,
+#     StrategyDatasetIdentifier, StrategyDossierIdentifier and StrategyReportIdentifier). The skill
+#     convention would give 'microstrategy-preview'.
+# - [microstrategy-connector-plugin] Out of YAML scope: the private connector also emits data processes ['transformation', <last segment
+#     of dataset>] (MicroStrategyConnector.java:880-883). Neither the YAML nor this iteration covers them.
+# - [strategy-connector-plugin] Identification key order: the YAML (and the generated
+#     StrategyDatasetIdentifier/ReportIdentifier/DossierIdentifier in connector-commons 2.0.3) declares
+#     [project_id, type, id], but ItemRef.toItemIdentifier() and IdentifierUtils.fieldIdentifier() build
+#     [type, project_id, id] by hand. The SDK's ItemIdentifier.equals compares the ordered
+#     List<IdentificationProperty>, so an id from the generated referential (e.g.
+#     StrategyDatasetIdentifier.of(...)) is not equal to one the connector emits. Any lineage or reference
+#     built with the generated classes would not match the connector's items.
+# - [strategy-connector-plugin] Fields on visualizations: the connector emits Fields with a field_key identifier on Report
+#     visualizations (StandaloneReportExtractor -> DatasetExtractor.extractFieldsFrom*(..., reportRef))
+#     and on Dossier visualizations (FieldLineageExtractor, fieldIdentifier(dossierRef,
+#     'chapter/viz/nativeId')). The YAML gives `fields: [field_key]` only on Dataset, so the generated
+#     StrategyReportIdentifier/StrategyDossierIdentifier have no field helpers.
+# - [strategy-connector-plugin] connectorIds is missing from strategy.yml. StrategyConnector.getConnectorId() returns 'strategy'.
+#     The skill's convention would be 'strategy-preview', but this connector already runs on the public
+#     SDK under the id 'strategy'.
+# - [strategy-connector-plugin] Datasource keys [type, host, port] match StrategyConfig.dataSourceIdentifier() =
+#     StrategyDataSourceIdentifier.of(host, port). But the YAML has no comment saying which config entry
+#     they come from, or what the reduction rule is: host = URI host of connection.url; port = explicit
+#     URI port, else 443 for https or 80 for http, else invalid-config error
+#     (StrategyConnector.requiredHost/resolvePort).
+# - [strategy-connector-plugin] The connector code reuses StrategyDatasetIdentifier.TYPE_KEY/PROJECT_ID_KEY/ID_KEY/FIELD_KEY for all
+#     three item kinds (dossier, report, dataset). The strings are the same, so ids are not affected, but
+#     nothing in the code ties it to the per-kind generated classes.

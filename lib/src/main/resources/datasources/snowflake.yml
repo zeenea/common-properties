@@ -30,3 +30,33 @@ dataProcesses:
       keys:
         - query_type
         - hash
+
+# ---------------------------------------------------------------------------------------------------
+# MISMATCH REPORT: define-connector-referential run of 2026-12-15 (report only).
+# Nothing above was changed. Each entry compares this file with the named connector code.
+# To be reviewed before any change: keys in datasources/ must never be removed or renamed.
+# ---------------------------------------------------------------------------------------------------
+# - [jdbc-connector-plugin] snowflake.yml: the YAML declares [catalog, schema, table], but the private ZeePath depends on the
+#     configuration: schema/table (MonoCatalog), catalog/schema/table (multiCatalog enabled), or
+#     account/catalog/schema/table (multiAccount enabled). The YAML has no layout for the account segment.
+# - [jdbc-connector-plugin] None of the 12 existing datasources/ YAMLs declares connectorIds (expected per the skill: Oracle-
+#     preview, DB2-preview, Mysql-preview, mariadb-preview, PgSql-preview, AWSRedshift-preview, SqlServer-
+#     preview, Snowflake-preview, generic-jdbc-preview, actian-zen-preview, actian-ingres-preview, actian-
+#     informix-preview). The repo convention leaves connectorIds out for generic engines.
+# - [jdbc-connector-plugin] Data processes not declared: the common JdbcCrawler emits view lineage processes with path
+#     'view'/<tableRef segments> (for connectors with viewLineageEnabledConf), and db2 (SqlDb2Crawler)
+#     emits 'stored_proc'/schema/routine. Only snowflake.yml and sqlserver.yml declare dataProcesses. Out
+#     of scope for this iteration; listed for information only.
+# - [snowflake-connector-plugin] datasource.keys 'account_id' has no comment naming where its value comes from. Here it is not a
+#     config entry: it is the account locator returned at runtime by CURRENT_ACCOUNT()
+#     (AccountInformation.accountLocator), for each account derived from connection.url and
+#     multi_account.list. That breaks the rule that each datasource key is commented with its config
+#     entry. It is documentation only.
+# - [snowflake-connector-plugin] Formatting: the file has no newline at the end (it ends with '- hash'). Cosmetic.
+# - [snowflake-connector-plugin] No connectorIds section. This is consistent with the README convention for generic engines
+#     (snowflake.yml, oracle.yml). Note that the connector id is 'snowflake-v2', not '<private-
+#     id>-preview'.
+# - [snowflake-connector-plugin] Out of scope of snowflake.yml: pipe-lineage sources are built as raw ItemIdentifiers with keys
+#     ip1..ipN taken from the stage location and file path (SnowflakeConnection.toItemReferences), plus a
+#     parent-folder reference. They point to items in other technologies (S3, Azure and so on) and are not
+#     declared in any referential.

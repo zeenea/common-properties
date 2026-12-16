@@ -41,3 +41,51 @@ datasets:
         type: publisheddatasource
     fields:
       - field_key
+
+# ---------------------------------------------------------------------------------------------------
+# MISMATCH REPORT: define-connector-referential run of 2026-12-15 (report only).
+# Nothing above was changed. Each entry compares this file with the named connector code.
+# To be reviewed before any change: keys in datasources/ must never be removed or renamed.
+# ---------------------------------------------------------------------------------------------------
+# - [tableau-connector-plugin] Workbook (visualization): the private ZeePath is [<workbookId>], one segment (ItemRef.toZeePath for
+#     WORKBOOK, Workbook.toZeePath). The YAML declares identification keys [id, datasource_type] with
+#     datasource_type=workbook. That is two keys, and this constant segment does not exist in the code.
+# - [tableau-connector-plugin] Datasets: the private ZeePath is ["dataset", <datasourceId>], with the constant FIRST
+#     (ItemRef(ItemType.DATASET, id)). The YAML 'Published Datasource' declares [id, datasource_type] with
+#     datasource_type=publisheddatasource. The constant value differs ('dataset' vs 'publisheddatasource')
+#     and so does the order (constant first in the code, last in the YAML). The approval test
+#     DatasetIdentificationKeys.approved.java locks [id, datasource_type] for TABLEAU.
+# - [tableau-connector-plugin] Embedded datasources are also emitted as datasets with the same ZeePath ["dataset", <edsId>], named
+#     '<eds name> — <workbook name>' (TableauConnector.extractLineage). The YAML has no item for embedded
+#     datasources. It only declares 'Published Datasource'. The private code does not tell published and
+#     embedded datasources apart in the ZeePath.
+# - [tableau-connector-plugin] Data processes: the private code emits processes with ZeePath ["transformation", <datasourceId>]
+#     (published and embedded datasource import processes). The YAML has no dataProcesses section. The
+#     skill's schema leaves dataProcesses out of this iteration, so this is listed only for completeness.
+# - [tableau-connector-plugin] Datasource key 'host': comes from the full URL in RestClientConfiguration.API_ENDPOINT (normalized
+#     by ApiUrl.normalize). No reduction rule is commented in the YAML (e.g. host of the URL, and whether
+#     a non-default port is dropped). The port is not a key, although the endpoint URL can carry one.
+# - [tableau-connector-plugin] Datasource key 'site': comes from config 'connection.site' (TableauConfiguration.SITE). It is
+#     optional and defaults to an empty string. The YAML does not comment this source or how an empty site
+#     (the Default site) is represented.
+# - [tableau-connector-plugin] No datasource key in the YAML has a comment naming its config entry, which the skill's rules
+#     require.
+# - [tableau-connector-plugin] connectorIds is absent. The private connector id is 'Tableau'
+#     (TableauConnectorFactory.CONNECTOR_ID), so the public id would be 'Tableau-preview'. The commit
+#     history of tableau.yml (948b0fb, ZEE-10577) shows 'Remove Connector Ids' was a deliberate choice.
+# - [tableau-connector-plugin] Workbook 'fields: [field_key]': the private visualization has no fields (sourceVisualization has no
+#     fields), so this entry is unused by the current code. Dataset field keys are single-segment
+#     (field.id()), which matches fields: [field_key].
+# - [tableau-connector-plugin] label [type, project_name, name] for Workbook matches the private SourcePath '/<projectName>/<name>'
+#     plus a type constant. The code builds no label or SourcePath for datasets, so the dataset label
+#     [type, project_name, name] has no counterpart in the private code.
+# - [tableau-v2-connector-plugin] datasources/tableau.yml has no connectorIds section. The connector's getConnectorId() returns
+#     "tableau-v2" (TableauConnector.java:61). The skill convention for the public id would be
+#     "tableau-v2-preview", but this connector has always been public-SDK and already reports
+#     "tableau-v2".
+# - [tableau-v2-connector-plugin] The datasource keys host and site carry no comment naming the config entry they come from, and there
+#     is no comment for the reduction rule. In the code (TableauSiteConfiguration.dataSourceIdentifier),
+#     host is the host of the API endpoint URL: single-site uses the api endpoint config, and multi-site
+#     uses connection.multi_sites.<site>.url. The scheme, port and path are dropped. site is
+#     connection.site (single-site, default "" from AuthConfig.DEFAULT_SITE) or one entry of
+#     connection.multi_sites.list. This is a documentation gap only; the key layout matches the code.

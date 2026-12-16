@@ -95,3 +95,24 @@ datasets:
         - name
     fields:
       - field_key
+
+# ---------------------------------------------------------------------------------------------------
+# MISMATCH REPORT: define-connector-referential run of 2026-12-15 (report only).
+# Nothing above was changed. Each entry compares this file with the named connector code.
+# To be reviewed before any change: keys in datasources/ must never be removed or renamed.
+# ---------------------------------------------------------------------------------------------------
+# - [jaspersoft-connector-plugin] Missing connectorIds section: the template's connector_id is 'jaspersoft', and the skill's rules
+#     call for connectorIds on a connector-specific datasource. This YAML has none (it would be
+#     [jaspersoft], or [jaspersoft-preview] under the skill's naming convention). It is not editable here
+#     because the file is under datasources/.
+# - [jaspersoft-connector-plugin] The datasource keys host and port have no comment naming their config entry. Both come from
+#     connection.url, reduced by RepositoryUris.dataSource as follows: lowercase host; the port from the
+#     URL, else 443 for https or 80 for http; the scheme and the JRS context path (e.g. /jasperserver-pro)
+#     are dropped. This reduction is not documented in the YAML.
+# - [jaspersoft-connector-plugin] Topic (dataset, type=topic) is declared, but the connector never produces it. Inventory leaves out
+#     reports under /adhoc/topics (JaspersoftConnection line 174), and Designated.parse rejects
+#     JaspersoftTopicIdentifier with 'Topics are not extracted yet'. The declaration exists but nothing
+#     uses it yet.
+# - [jaspersoft-connector-plugin] fields: [field_key] is declared on every dataset and visualization, but no code in src/main builds
+#     fields or field identifiers: Dataset.builder() in DomainTables and Lineage sets no fields. The field
+#     layout is declared but not exercised.
