@@ -13,3 +13,11 @@ datasets:
     fields:
       # one value per nesting level for RECORD subfields (address.geo.lat -> address, geo, lat)
       - field_key*
+
+odcs:
+  server:
+    type: datasource.type
+    project: dataset.project
+    dataset: dataset.dataset
+  schema:
+    physicalName: dataset.table

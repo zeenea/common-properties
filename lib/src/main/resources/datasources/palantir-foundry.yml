@@ -20,3 +20,13 @@ datasets:
         # tech could be raw/dataset, raw/pipeline
         - prefix*
         - name
+
+odcs:
+  server:
+    type: "custom"
+    host: datasource.host
+    customProperties:
+      - property: "custom-server-type"
+        value: datasource.type
+  schema:
+    physicalName: dataset.rid
