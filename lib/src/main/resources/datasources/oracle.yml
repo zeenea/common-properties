@@ -15,3 +15,17 @@ datasets:
         - table
     fields:
       - field_key
+
+odcs:
+  server:
+    type: datasource.type
+    host: datasource.host
+    port: datasource.port      # integer
+    serviceName: ""            # required by ODCS, not in the catalog
+    customProperties:
+      - property: "catalog"      # no catalog field in the ODCS oracle server; absent on Oracle
+        value: dataset.catalog
+      - property: "schema"       # no schema field in the ODCS oracle server
+        value: dataset.schema
+  schema:
+    physicalName: dataset.table

@@ -24,3 +24,13 @@ dataProcesses:
         - procedure
       values:
         procedure_marker: stored_proc
+
+odcs:
+  server:
+    type: datasource.type
+    host: datasource.host
+    port: datasource.port      # integer
+    database: dataset.catalog
+    schema: dataset.schema
+  schema:
+    physicalName: dataset.table

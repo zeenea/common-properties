@@ -14,3 +14,15 @@ datasets:
         - table
     fields:
       - field_key
+
+odcs:
+  server:
+    type: datasource.type
+    host: datasource.host
+    port: datasource.port      # integer
+    database: dataset.catalog
+    customProperties:
+      - property: "schema"       # no schema field in the ODCS zen server
+        value: dataset.schema
+  schema:
+    physicalName: dataset.table

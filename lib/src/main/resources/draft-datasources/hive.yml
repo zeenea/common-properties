@@ -14,3 +14,15 @@ datasets:
         - table
     fields:
       - field_key
+
+odcs:
+  server:
+    type: datasource.type      # resolved as "hive"
+    host: datasource.host
+    port: datasource.port      # integer
+    database: dataset.schema   # Hive databases are JDBC schemas
+    customProperties:
+      - property: "catalog"      # no catalog field in the ODCS hive server
+        value: dataset.catalog
+  schema:
+    physicalName: dataset.table
