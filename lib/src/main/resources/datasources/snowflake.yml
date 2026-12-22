@@ -30,3 +30,12 @@ dataProcesses:
       keys:
         - query_type
         - hash
+
+odcs:
+  server:
+    type: datasource.type
+    account: datasource.account_id
+    database: dataset.catalog
+    schema: dataset.schema
+  schema:
+    physicalName: dataset.table

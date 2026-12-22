@@ -14,3 +14,14 @@ datasets:
         - table
     fields:
       - field_key
+
+
+odcs:
+  server:
+    type: datasource.type
+    host: datasource.host
+    port: datasource.port      # integer
+    database: dataset.catalog
+    schema: dataset.schema
+  schema:
+    physicalName: dataset.table
