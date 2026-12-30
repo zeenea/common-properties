@@ -23,7 +23,11 @@ dependencies {
     val junitVersion = "5.14.5"
     testImplementation(platform("org.junit:junit-bom:${junitVersion}"))
     testImplementation("org.junit.jupiter:junit-jupiter-api")
+    testImplementation("org.junit.jupiter:junit-jupiter-params")
     testImplementation("org.assertj:assertj-core:3.27.7")
+    // the ODCS schema check of the odcs: sections: the specs, and the Bitol JSON Schema fetched at test time
+    testImplementation("org.yaml:snakeyaml:2.7")
+    testImplementation("com.fasterxml.jackson.core:jackson-databind:2.22.4")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
