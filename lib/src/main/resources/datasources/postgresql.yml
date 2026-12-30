@@ -14,6 +14,50 @@ datasets:
         - table
     fields:
       - field_key
+    mappings: # Regrouped in mappings or not here
+      odcs: # v3.1 & 3.2
+        server:
+          type: datasource.type
+          host: datasource.host
+          port: datasource.port      # integer
+          database: dataset.catalog
+        schema:
+          physicalName: dataset.table
+      odcs_3_1:
+        server:
+          schema: dataset.schema1
+      odcs_3_2:
+        server:
+          schema: dataset.schema2
+      
+      # Other mapping     
+      odps:
+        todo: test
+       
+          
+# In libs/src/main/resources/mappings/odcs/postgresql.yml
+datasets:
+  - name: Table
+    odcs: # v3.1 & 3.2
+      server:
+        type: datasource.type
+        host: datasource.host
+        port: datasource.port      # integer
+        database: dataset.catalog
+      schema:
+        physicalName: dataset.table
+    odcs_3_1:
+      server:
+        schema: dataset.schema1
+    odcs_3_2:
+      server:
+        schema: dataset.schema2 
+# In libs/src/main/resources/mappings/odps/postgresql.yml
+datasets:
+  - name: Table
+    odps:
+      todo: test
+       
 
 
 odcs:
